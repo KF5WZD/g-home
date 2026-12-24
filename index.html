@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gill Home">
 <meta property="og:title" content="Gill Home Construction"><meta property="og:description" content="Home selection planner"><meta property="og:image" content="https://kf5wzd.github.io/g-home/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>var APP_VERSION="1.0.0",APP_NOTES="First version: house and kitchen drawings, 127 selections, order list, sign-off, printing and suggestions.";</script>
+<script>var APP_VERSION="1.1.1",APP_NOTES="New: a step-by-step guide, on the start screen and under More. Also fixes desktop shortcuts opening the wrong app.";</script>
 <style>
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(barlow-latin-400-normal.woff2)}
 @font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(barlow-latin-600-normal.woff2)}
@@ -33,6 +33,12 @@ textarea{resize:vertical;display:block;field-sizing:content}
 #upd{background:var(--ink);color:var(--bg)}#upd .w{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:10px}#upd .btn{color:var(--ink);flex:none}
 #sug{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:6;background:var(--ink);color:var(--bg);border:0;border-radius:24px;min-height:48px;padding:8px 20px;font-weight:600;box-shadow:0 3px 12px #0005}
 #print{display:none}
+#guide{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;overflow:auto}
+#gpic{background:var(--sky);padding:16px;min-height:210px;display:grid;align-items:center}#gpic>*{pointer-events:none}
+#gpic svg{display:block;width:100%;--blank:light-dark(#fbfcfc,#dfe7e8);stroke:#1b2326;stroke-width:1.6;stroke-linejoin:round}
+#gpic .card{background:var(--bg);border-radius:8px;padding:12px 14px;display:grid;gap:10px}#gpic .card b{font-weight:600}#gpic .fld{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px 12px}#gpic .ln{display:flex;justify-content:space-between;gap:10px;align-items:center}#gpic .st{border:1px solid var(--ok);color:var(--ok);border-radius:6px;padding:5px 12px;font-weight:600;flex:none}#gpic .cap{font-size:14px;color:var(--soft)}
+#gtxt{padding:18px 20px 6px;min-height:196px}#gtxt h2{font-size:26px;margin:2px 0 8px}#gtxt ul{margin:8px 0 0;padding-left:20px}#gtxt li{margin-bottom:4px}
+#gbar{display:flex;gap:8px;padding:12px 20px 18px;align-items:center;position:sticky;bottom:0;background:var(--bg)}#gbar .link{margin-right:auto}
 @media print{body>*:not(#print){display:none!important}:root{color-scheme:light!important}#print{display:block;font-size:10.5pt;color:#000}#print h1{font-size:20pt}#print h2{font-size:14pt;margin:16pt 0 4pt;break-after:avoid}#print h3{font-size:11pt;margin:8pt 0 3pt;break-after:avoid}#print table{width:99.6%;border-collapse:collapse;table-layout:fixed}#print td,#print th{border:1px solid #888;padding:3pt 5pt;text-align:left;vertical-align:top;overflow-wrap:anywhere}#print tr{break-inside:avoid}#print th:last-child,#print td:last-child{width:52pt}#print .sg{margin-top:22pt;break-inside:avoid}}
 header .w{display:flex;gap:10px;align-items:center;padding-block:10px;flex-wrap:wrap}
 header select{flex:1 1 0;width:0;text-overflow:ellipsis;font:700 20px "Barlow Semi Condensed",sans-serif;background:transparent;border-color:transparent;padding-left:4px}
@@ -125,7 +131,8 @@ dialog::backdrop{background:#0009}dialog form{display:grid;gap:12px}dialog h2{fo
 <label>Builder<input id="jbu" maxlength="80"></label>
 <div class="row"><button class="btn main" id="jsave">Save job</button><button class="btn" type="button" id="jcancel">Cancel</button><button class="link" type="button" id="jdel">Delete this job</button></div></form></dialog>
 <button id="sug">Suggest a change</button>
-<dialog id="sdlg" aria-labelledby="sh"><form id="sf"><h2 id="sh">Suggest a change</h2><p class="small" id="swhere"></p><label>What should change, or what is missing?<textarea id="stext" rows="4" maxlength="2000" required></textarea></label><div class="row"><button class="btn main">Save suggestion</button><button class="btn" type="button" id="scancel">Cancel</button></div></form></dialog>
+<dialog id="sdlg" aria-labelledby="sh"><form id="sf"><h2 id="sh">Suggest a change</h2><p class="small"><span id="swhere"></span>. Your note stays on this device until you send it from the More tab.</p><label>What should change, or what is missing?<textarea id="stext" rows="4" maxlength="2000" required></textarea></label><div class="row"><button class="btn main">Save suggestion</button><button class="btn" type="button" id="scancel">Cancel</button></div></form></dialog>
+<dialog id="guide" aria-labelledby="gh"><div id="gpic" aria-hidden="true"></div><div id="gtxt"></div><div id="gbar"><button class="link" id="gx">Close</button><button class="btn" id="gb">Back</button><button class="btn main" id="gn">Next</button></div></dialog>
 <dialog id="idlg" aria-labelledby="ih"><h2 id="ih">Open job file</h2><p id="itext" style="margin:10px 0 16px"></p><div class="row" id="ibtn"></div></dialog>
 <input type="file" id="ifile" accept=".json,application/json" hidden>
 <div id="print"></div>
@@ -301,9 +308,10 @@ function sign(){const c=counts(),j=J(),ppl=[...(j.clients||[]).map(n=>[n,'Homeow
   <h2 class="grp">Final approval</h2>${ppl.map(([n,r],x)=>{const s=(j.signs||{})['s'+x]||{};return `<div class="sign"><h3>${esc(n)}${r?`<br><span class="small">${r}</span>`:''}</h3><label>Type full name to approve<input id="sg${x}" data-sign="${x}" maxlength="80" autocomplete="off" value="${esc(s.name)}"></label><label>Date<input type="date" id="sd${x}" data-sdate="${x}" value="${esc(s.date)}"></label></div>`}).join('')}
   <p class="small">A typed name here is a record of approval. Keep signed paperwork for anything the contract requires in writing.</p></div>`}
 function more(){const N=Object.entries(S.notes).sort((a,b)=>a[1].at-b[1].at),row=(h,p,b)=>`<div class="ord"><div><b>${h}</b><p class="small">${p}</p></div>${b}</div>`;
-  return `<div class="w"><div class="ahead"><h1>${N.length?`${N.length} suggestion${N.length>1?'s':''} to send`:'Your suggestions'}</h1><p>${N.length?'Send these in a text or email when you are done looking around.':'Tap Suggest a change on any screen. Your notes collect here, ready to send in one message.'}</p>${N.length?`<div class="row">${navigator.share?'<button class="btn main" data-do="share">Send suggestions</button>':''}<button class="btn" data-do="copysug">Copy suggestions</button></div>`:''}</div>
+  return `<div class="w"><div class="ahead"><h1>${N.length?`${N.length} suggestion${N.length>1?'s':''} to send`:'Your suggestions'}</h1><p>${N.length?'These have not been sent yet. When you are done looking around, send them in a text or email.':'Tap Suggest a change on any screen. Your notes collect here on this device, and nothing is sent until you send it.'}</p>${N.length?`<div class="row">${navigator.share?'<button class="btn main" data-do="share">Send suggestions</button>':''}<button class="btn" data-do="copysug">Copy suggestions</button></div>`:''}</div>
   ${N.map(([id,n])=>`<div class="ord"><div><span class="small">${esc(n.screen)}</span><p style="white-space:pre-wrap">${esc(n.text)}</p></div><button class="btn" data-rmnote="${esc(id)}">Remove</button></div>`).join('')}
   <h2 class="grp">Jobs</h2>${S.job?row('Print the selection schedule','Every item with its selection, supplier and status, plus signature lines. Choose Save as PDF to email it.','<button class="btn" data-do="print">Print</button>')+row('Save a copy of this job','Makes a file you can keep as a backup, or open on another phone or computer.','<button class="btn" data-do="export">Save file</button>'):''}${row('Open a job file','Loads a job that was saved from this app.','<button class="btn" data-do="import">Open file</button>')}
+  <h2 class="grp">Help</h2>${row('How to use the app','A short guide, one step at a time.','<button class="btn" data-do="guide">Open guide</button>')}
   <h2 class="grp">About</h2><p>Gill Home Construction planner, version ${APP_VERSION}.</p><p class="small" style="max-width:62ch;margin-top:6px">Jobs are saved in this browser on this device only. They are not sent anywhere and do not appear on other devices. Clearing browser data erases them, so save a copy of any job that matters. To add the app to a phone’s home screen, use Add to Home Screen in the browser’s share or menu button.</p></div>`}
 function sugText(){return 'Suggestions for the Gill Home Construction app (version '+APP_VERSION+')\n\n'+Object.values(S.notes).sort((a,b)=>a.at-b.at).map((n,i)=>`${i+1}. [${n.screen}] ${n.text}`).join('\n\n')}
 function where(){return !S.job&&S.view!=='more'?'Start screen':S.view==='house'?(S.scene==='kit'?'House, kitchen':'House, outside'):S.view==='list'?'Selections, '+(S.q?'search':SCHEDULE.find(a=>a.k===S.area).name):VIEWS[S.view]}
@@ -324,8 +332,8 @@ $('ifile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
   if(!same)return put('j'+Date.now().toString(36));
   $('itext').textContent=`You already have a job called ${d.job.name}. Replace it with the file, or keep both?`;$('ibtn').innerHTML='<button class="btn main" id="i1">Replace</button><button class="btn" id="i2">Keep both</button><button class="btn" id="i3">Cancel</button>';$('i1').onclick=()=>put(same);$('i2').onclick=()=>{d.job.name+=' (copy)';put('j'+Date.now().toString(36))};$('i3').onclick=()=>$('idlg').close();$('idlg').showModal()};
 $('sug').onclick=()=>{$('swhere').textContent='About: '+where();$('sdlg').showModal();$('stext').focus()};$('scancel').onclick=()=>$('sdlg').close();
-$('sf').onsubmit=e=>{e.preventDefault();const t=$('stext').value.trim();if(!t)return;const id='s'+Date.now().toString(36);S.notes[id]={screen:where(),text:t,at:Date.now()};save('notes/'+id,S.notes[id]);$('stext').value='';$('sdlg').close();toast('Saved. Send it from More');if(S.view==='more')render()};
-function doMore(k){if(k==='sample'){for(const p in SAMPLE){const d={...SAMPLE[p]};if(p==='jobs/sample'){d.n=Date.now();S.jobs.sample=d}save(p,d)}flush();S.view='house';openJob('sample');toast('To remove it later: Edit job, then Delete')}
+$('sf').onsubmit=e=>{e.preventDefault();const t=$('stext').value.trim();if(!t)return;const id='s'+Date.now().toString(36);S.notes[id]={screen:where(),text:t,at:Date.now()};save('notes/'+id,S.notes[id]);$('stext').value='';$('sdlg').close();toast('Saved on this device. Send it from More when you are done');if(S.view==='more')render()};
+function doMore(k){if(k==='guide')guide(0);if(k==='sample'){for(const p in SAMPLE){const d={...SAMPLE[p]};if(p==='jobs/sample'){d.n=Date.now();S.jobs.sample=d}save(p,d)}flush();S.view='house';openJob('sample');toast('To remove it later: Edit job, then Delete')}
   if(k==='print')printJob();if(k==='export')exportJob();if(k==='import')$('ifile').click();
   if(k==='share')navigator.share({title:'App suggestions',text:sugText()}).catch(()=>{});
   if(k==='copysug')navigator.clipboard.writeText(sugText()).then(()=>toast('Suggestions copied'),()=>toast('Copy was blocked by the browser'))}
@@ -334,7 +342,7 @@ function render(){
   $('job').innerHTML=js.map(([id,j])=>`<option value="${esc(id)}"${id===S.job?' selected':''}>${esc(j.name)}</option>`).join('');$('job').hidden=!js.length;$('editjob').hidden=!js.length;
   $('nav').innerHTML=Object.entries(VIEWS).filter(([k])=>js.length||k==='house'||k==='more').map(([k,n])=>`<button data-view="${k}"${k===S.view?' aria-current="page"':''}>${js.length||k==='more'?n:'Start'}</button>`).join('');
   if(!js.length&&S.view==='more'){main.innerHTML=more();return}
-  if(!js.length){main.innerHTML=`<div class="scene"><div class="w"><h1>Start your first job</h1><p class="count">Every finish selection for the house, in one place.</p><div class="row" style="margin-top:14px"><button class="btn main" id="first">New job</button><button class="btn" data-do="sample">Look at a sample house</button></div>${EXT()}</div></div><div class="w sec"><p style="max-width:62ch">The house starts blank and takes on the colors as they are chosen. Each job gets the full checklist, and anything that does not apply can be marked N/A.</p><p style="margin-top:10px"><button class="link" data-do="import">Open a saved job file</button></p></div>`;return}
+  if(!js.length){main.innerHTML=`<div class="scene"><div class="w"><h1>Start your first job</h1><p class="count">Every finish selection for the house, in one place.</p><div class="row" style="margin-top:14px"><button class="btn main" id="first">New job</button><button class="btn" data-do="sample">Look at a sample house</button><button class="btn" data-do="guide">How it works</button></div>${EXT()}</div></div><div class="w sec"><p style="max-width:62ch">The house starts blank and takes on the colors as they are chosen. Each job gets the full checklist, and anything that does not apply can be marked N/A.</p><p style="margin-top:10px"><button class="link" data-do="import">Open a saved job file</button></p></div>`;return}
   if(!S.ready){main.innerHTML='<div class="w empty">Opening this job…</div>';return}
   main.innerHTML=S.view==='house'?house():S.view==='list'?list():S.view==='order'?order():S.view==='sign'?sign():more();
   if(S.view==='house')paint();if(S.view==='list')rows()}
@@ -388,6 +396,34 @@ $('jf').onsubmit=e=>{e.preventDefault();if(!S.loaded){status('Still connecting. 
   if(isNew){const id='j'+Date.now().toString(36);S.jobs[id]={...o,n:Date.now()};save('jobs/'+id,S.jobs[id]);S.view='house';openJob(id)}else{setJob(o);render()}$('dlg').close()};
 $('jdel').onclick=()=>{if($('jdel').textContent[0]==='D'){$('jdel').textContent='Tap again to delete the job and all its selections';return}
   const id=S.job;Object.keys(S.items).forEach(k=>save(`jobs/${id}/items/${k}`,null));delete S.jobs[id];save('jobs/'+id,null);$('dlg').close();const n=Object.keys(S.jobs)[0];if(n)openJob(n);else{S.job=null;render()}};
+
+/* ---------- step guide ---------- */
+const GUIDE=[
+ {t:'Start a job',pic:()=>`<div class="card"><b>New job</b><div><span class="cap">Job name</span><div class="fld">Smith house</div></div><div><span class="cap">Homeowners, separated by commas</span><div class="fld">Pat Smith, Lee Smith</div></div></div>`,
+  l:['Tap <b>New job</b> and enter the job name, homeowners and address.','Every job starts with the full selection checklist.','Switch between jobs with the job name at the top of the screen.'],w:'Start a new job',f:()=>dialog(true)},
+ {t:'Color the house',pic:()=>EXT(),paint:1,
+  l:['On <b>House</b>, tap a part of the drawing, such as the roof or front door.','Tap a color and the drawing changes right away.','Use <b>Outside</b> and <b>Kitchen</b> to switch drawings.','Colors are generic, so confirm against real samples.'],v:'house',w:'Go to House'},
+ {t:'Fill in the selections',pic:()=>`<div class="card"><div class="ln"><b>Kitchen faucet</b><span class="st">Decided</span></div><div><span class="cap">Selection / product details</span><div class="fld">Pull-down, black</div></div><div><span class="cap">Supplier / notes</span><div class="fld">Plumbing supplier</div></div></div>`,
+  l:['On <b>Selections</b>, pick an area and type the brand, model, color or finish.','Typing a selection marks it <b>Decided</b>. Change it to <b>Ordered</b>, or <b>N/A</b> if the house will not have it.','Add the supplier so your order list sorts itself.','Missing something? Tap <b>Add an item</b>.'],v:'list',w:'Go to Selections'},
+ {t:'Set due dates and get initials',pic:()=>`<div class="card"><b>Cabinetry and countertops</b><div class="ln"><div style="flex:1"><span class="cap">Selections due</span><div class="fld">Jan 15</div></div><div style="flex:1"><span class="cap">Homeowner initials</span><div class="fld">PS</div></div></div><span class="late">2 changed since</span></div>`,
+  l:['Each area has its own due date at the top. Late ones show in red on the House screen.','The homeowner types initials when an area is final.','If a selection changes after that, the app tells you how many.'],v:'list',w:'Go to Selections'},
+ {t:'Order materials',pic:()=>`<div class="card"><b>Cabinet shop</b><div class="ln"><div><b>Island cabinet</b><br><span class="cap">Shaker, natural oak</span></div><span class="btn">Mark ordered</span></div><div class="ln"><div><b>Cabinet hardware</b><br><span class="cap">Black bar pulls</span></div><span class="btn">Mark ordered</span></div></div>`,
+  l:['<b>Orders</b> shows everything decided but not ordered, grouped by supplier.','Tap <b>Copy order list</b> to paste it into a text or email.','Tap <b>Mark ordered</b> as you go.','Check price and availability before you order.'],v:'order',w:'Go to Orders'},
+ {t:'Get sign-off and print',pic:()=>`<div class="card"><b>Pat Smith</b><div class="ln"><div style="flex:2"><span class="cap">Type full name to approve</span><div class="fld">Pat Smith</div></div><div style="flex:1"><span class="cap">Date</span><div class="fld">Feb 5</div></div></div></div>`,
+  l:['<b>Sign-off</b> shows what is still open and records typed approvals.','To get signatures on paper, go to <b>More</b> and tap <b>Print</b>. You can also save it as a PDF there.'],v:'sign',w:'Go to Sign-off'},
+ {t:'Save a copy and send suggestions',pic:()=>`<div class="card"><div class="ln"><div><b>Save a copy of this job</b><br><span class="cap">A backup file you keep</span></div><span class="btn">Save file</span></div><div class="ln"><div><b>1 suggestion to send</b><br><span class="cap">Text or email it when ready</span></div><span class="btn">Send</span></div></div>`,
+  l:['Jobs live only on this device. Go to <b>More</b> and tap <b>Save file</b> to keep a backup or move a job to another device.','Tap <b>Suggest a change</b> on any screen to leave a note. Then send all your notes from <b>More</b>.'],v:'more',w:'Go to More'}];
+let gi=0,gt=0;
+function guide(i){gi=Math.max(0,Math.min(GUIDE.length-1,i));const s=GUIDE[gi],can=s.f||S.job||s.v==='more';clearInterval(gt);
+  $('gpic').innerHTML=s.pic();
+  if(s.paint){const sv=$('gpic').firstChild,set=o=>{for(const k in o)sv.style.setProperty('--'+k,o[k])},base={siding:'#f4f4f0',trim:'#474c4f',column:'#b0713e',cport:'#b0713e',wframe:'#232527',pframe:'#232527'},looks=[{roof:'#474c4f',door:'#7e2a20'},{roof:'#7e2a20',door:'#263a52'},{roof:'#2d4a38',door:'#b0713e'}];let n=0;set({...base,...looks[0]});
+    if(!matchMedia('(prefers-reduced-motion:reduce)').matches)gt=setInterval(()=>$('guide').open?set(looks[++n%3]):clearInterval(gt),1600)}
+  $('gtxt').innerHTML=`<p class="small">Step ${gi+1} of ${GUIDE.length}</p><h2 id="gh" tabindex="-1">${s.t}</h2><ul>${s.l.map(x=>`<li>${x}</li>`).join('')}</ul>${can?`<button class="link" id="gt">${s.w}</button>`:''}`;
+  $('gb').hidden=!gi;$('gn').textContent=gi===GUIDE.length-1?'Done':'Next';if(!$('guide').open)$('guide').showModal();$('guide').scrollTop=0;
+  if(can)$('gt').onclick=()=>{$('guide').close();s.f?s.f():go(s.v)}}
+$('gx').onclick=()=>$('guide').close();$('gb').onclick=()=>guide(gi-1);$('gn').onclick=()=>gi===GUIDE.length-1?$('guide').close():guide(gi+1);
+$('guide').addEventListener('close',()=>clearInterval(gt));
+$('guide').addEventListener('keydown',e=>{if(e.key==='ArrowRight')guide(gi+1);if(e.key==='ArrowLeft')guide(gi-1)});
 
 /* ---------- start ---------- */
 { if(!storeOK)status('This browser is blocking storage, so changes will not be kept',true);

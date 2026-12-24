@@ -1,0 +1,18 @@
+Gill Home Construction 1.1.1
+
+What's new
+- Fix: the app had the same install ID as Zulu Shack Combo, so on a computer with both, a desktop shortcut for one could open the other. It now has its own ID.
+- Step-by-step guide: 7 short steps with pictures. Open it with "How it works" on the start screen, or More > Open guide.
+- Clearer wording that suggestions stay on the device until they are sent from the More tab.
+
+Files changed
+- manifest.webmanifest
+- sw.js
+- index.html
+- RELEASE-1.1.1.txt (new, optional)
+
+Install
+1. Open the g-home repository and choose Add file > Upload files.
+2. Drag in the changed files and choose Commit changes.
+3. Wait a minute or two, then open the app. Tap Update now when the banner appears.
+Saved jobs are not affected.

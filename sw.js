@@ -1,8 +1,8 @@
 /* Keeps the app working with no signal. Pages load from the network first so updates arrive, then fall back to the saved copy. */
-var V = "ghc-1.0.0";
+var V = "ghc-1.1.1";
 var CORE = ["index.html", "schedule.js?v=1.0.0", "sample.js?v=1.0.0", "store.js?v=1.0.0", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "barlow-latin-400-normal.woff2", "barlow-latin-600-normal.woff2", "barlow-semi-condensed-latin-700-normal.woff2"];
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(V).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(V).then(function (c) { return c.addAll(CORE.map(function (u) { return new Request(u, { cache: "reload" }); })); }).then(function () { return self.skipWaiting(); }));
 });
 // Other apps share this web address, so only this app's own old copies are removed.
 self.addEventListener("activate", function (e) {
