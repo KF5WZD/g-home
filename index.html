@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gill Home">
 <meta property="og:title" content="Gill Home Construction"><meta property="og:description" content="Home selection planner"><meta property="og:image" content="https://kf5wzd.github.io/g-home/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>var APP_VERSION="1.2.0",APP_NOTES="New: photo-style 3D views of the house and kitchen that change as you pick finishes, with a full-screen view to show homeowners.";</script>
+<script>var APP_VERSION="1.3.0",APP_NOTES="Turn the house all the way around by dragging it, pinch to zoom in, and pick finishes from any side or in full screen.";</script>
 <style>
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(barlow-latin-400-normal.woff2)}
 @font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(barlow-latin-600-normal.woff2)}
@@ -30,7 +30,7 @@ textarea{resize:vertical;display:block;field-sizing:content}
 </style></head><body>
 <style>
 .brand .w{display:flex;gap:10px;align-items:center;padding-block:8px;font:700 19px "Barlow Semi Condensed",sans-serif}.brand{background:#a8341c;color:#fff}.brand img{border-radius:5px}
-#upd{background:var(--ink);color:var(--bg)}#upd .w{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:10px}#upd .btn{color:var(--ink);flex:none}
+#upd{position:sticky;top:0;z-index:8;background:var(--ink);color:var(--bg)}#upd .w{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:10px}#upd .btn{color:var(--ink);flex:none}
 #sug{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:6;background:var(--ink);color:var(--bg);border:0;border-radius:24px;min-height:48px;padding:8px 20px;font-weight:600;box-shadow:0 3px 12px #0005}
 #print{display:none}
 #guide{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;overflow:auto}
@@ -67,13 +67,18 @@ main{min-height:70vh;padding-bottom:96px}
 @media(min-width:760px){.shot{width:calc(min(100%,1120px) - 2*max(16px,3vw));border-radius:6px}}
 #gpic .shot{width:100%}
 .shot canvas,.shot img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
-.shot canvas.pic{cursor:pointer;opacity:0;transition:opacity .4s}.shot.on canvas.pic{opacity:1}
+.stage{position:absolute;inset:0;overflow:hidden;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.stage:active{cursor:grabbing}.zoom{position:absolute;inset:0;transform-origin:0 0}
+.shot canvas.pic{opacity:0;transition:opacity .4s}.shot.on canvas.pic{opacity:1}
 .shot canvas.ol{pointer-events:none;opacity:0;transition:opacity .5s}.shot canvas.ol.show{opacity:1;transition:none}
 .shot .full{position:absolute;right:12px;top:12px;min-height:44px;border:0;border-radius:6px;padding:8px 14px;background:#14191bcc;color:#fff;font-weight:600}
-.shot .wait{position:absolute;left:12px;bottom:12px;background:#14191bcc;color:#fff;border-radius:6px;padding:6px 12px;font-size:14px}.shot.on .wait{display:none}
+.ctl{position:absolute;bottom:10px;display:flex;gap:6px}.ctl.lt{left:10px}.ctl.rt{left:10px}.ctl.lt~.ctl.rt{left:116px}#fview .ctl.rt{left:auto!important;right:10px}.ctl button{width:44px;height:44px;border:0;border-radius:6px;background:#14191bcc;color:#fff;padding:0;display:grid;place-items:center}.ctl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#14191bcc;color:#fff;border-radius:6px;padding:9px 16px;font-weight:600;pointer-events:none;white-space:nowrap;transition:opacity .4s}.hint.gone{opacity:0}
+.shot .wait{position:absolute;left:12px;top:12px;background:#14191bcc;color:#fff;border-radius:6px;padding:6px 12px;font-size:14px}.shot.on .wait{display:none}
 #full{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;padding:0;background:#0b0d0e;overflow:hidden}
-#fscroll{height:100%;overflow:auto;display:flex;align-items:center}#fscroll canvas{flex:none;margin:auto;display:block;width:max(100vw,min(calc(86dvh*1600/860),1900px));height:auto}
-@media(min-aspect-ratio:1/1){#fscroll canvas{width:min(100vw,calc(100dvh*1600/860))}}
+#fview{position:absolute;inset:0;max-width:none;width:100%!important;margin:0;border-radius:0!important;aspect-ratio:auto;background:none}#fview .zoom{inset:auto;left:50%;top:50%}
+#fview .stage{inset:0;margin:auto;aspect-ratio:1600/860;width:min(100vw,calc(100dvh*1600/860));height:auto;overflow:visible}#fview .zoom{inset:0;left:0;top:0}
+#ftray{position:absolute;left:0;right:0;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 54px);color:#fff;text-align:center}#ftray p{display:inline-block;background:#14191bdd;border-radius:6px;padding:5px 12px;font-weight:600}#ftray div{display:flex;gap:4px;overflow-x:auto;padding:8px 12px;justify-content:safe center}#ftray button{flex:none;width:46px;height:46px;border:0;background:none;padding:4px}#ftray i{display:block;height:100%;border-radius:50%;border:2px solid #fff9}#ftray button[aria-pressed=true] i{box-shadow:0 0 0 3px #fff}
+#fview .ctl{bottom:auto;top:max(12px,env(safe-area-inset-top))}
 #fbar{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px}#fbar button{min-height:44px;border:0;border-radius:6px;padding:8px 16px;background:#14191bdd;color:#fff;font-weight:600}#fbar button[aria-pressed=true]{background:#fff;color:#14191b}
 .tray{border-bottom:1px solid var(--line);padding-block:14px 18px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 10px;scrollbar-width:thin}
@@ -139,7 +144,7 @@ dialog::backdrop{background:#0009}dialog form{display:grid;gap:12px}dialog h2{fo
 <button id="sug">Suggest a change</button>
 <dialog id="sdlg" aria-labelledby="sh"><form id="sf"><h2 id="sh">Suggest a change</h2><p class="small"><span id="swhere"></span>. Your note stays on this device until you send it from the More tab.</p><label>What should change, or what is missing?<textarea id="stext" rows="4" maxlength="2000" required></textarea></label><div class="row"><button class="btn main">Save suggestion</button><button class="btn" type="button" id="scancel">Cancel</button></div></form></dialog>
 <dialog id="guide" aria-labelledby="gh"><div id="gpic" aria-hidden="true"></div><div id="gtxt"></div><div id="gbar"><button class="link" id="gx">Close</button><button class="btn" id="gb">Back</button><button class="btn main" id="gn">Next</button></div></dialog>
-<dialog id="full" aria-label="Full-screen view"><div id="fscroll"><canvas id="fpic" role="img" aria-label="Full-screen view with the chosen finishes"></canvas></div><div id="fbar"><button data-f="ext">Outside</button><button data-f="kit">Kitchen</button><button id="fx">Close</button></div></dialog>
+<dialog id="full" aria-label="Full-screen view"><div class="shot" id="fview"></div><div id="ftray" hidden></div><div id="fbar"><button data-f="ext">Outside</button><button data-f="kit">Kitchen</button><button id="fx">Close</button></div></dialog>
 <dialog id="idlg" aria-labelledby="ih"><h2 id="ih">Open job file</h2><p id="itext" style="margin:10px 0 16px"></p><div class="row" id="ibtn"></div></dialog>
 <input type="file" id="ifile" accept=".json,application/json" hidden>
 <div id="print"></div>
@@ -147,7 +152,7 @@ dialog::backdrop{background:#0009}dialog form{display:grid;gap:12px}dialog h2{fo
 <script src="schedule.js?v=1.0.0"></script>
 <script src="sample.js?v=1.0.0"></script>
 <script src="store.js?v=1.0.0"></script>
-<script src="render.js?v=1.2.0"></script>
+<script src="render.js?v=1.3.0"></script>
 <script>
 {
 const $=i=>document.getElementById(i), main=$('main');
@@ -167,7 +172,7 @@ const PAL={wall:WALL,ceil:WALL,itrim:WALL,grout:WALL,splash:[...STONE.slice(0,3)
 const SCENE={ext:['roof','siding','trim','door','wframe','column','gutter','down','fascia','drip','pceil','cport','pframe','french','sdoor'],kit:['cab','island','ctop','itop','splash','grout','wall','ceil','floor','itrim','iframe','hood','range','fridge','pendant','pull','faucet']};
 const BYPART=Object.fromEntries(ITEMS.filter(i=>i.part).map(i=>[i.part,i]));
 
-const S={notes:{},jobs:{},items:{},job:null,view:'house',scene:'ext',part:'roof',area:'ext',q:'',stat:'all',ready:false};
+const S={angle:0,notes:{},jobs:{},items:{},job:null,view:'house',scene:'ext',part:'roof',area:'ext',q:'',stat:'all',ready:false};
 let db=null,offItems=null,stale=false,undoFn=null;
 const pend=new Map(),busy=new Set();
 
@@ -217,15 +222,24 @@ function refresh(){const a=document.activeElement;if(a&&main.contains(a)&&/INPUT
 main.addEventListener('focusout',()=>setTimeout(()=>{if(stale){stale=false;refresh()}},0));
 
 /* ---------- photo views ---------- */
-const NAMES=new Map(Object.entries(PAL).flatMap(([p,l])=>l.map(([n,c])=>[p+c,n])));
+let checkNow=()=>{};
+const NAMES=new Map(Object.keys(BYPART).map(p=>[p,PAL[p]||METAL]).flatMap(([p,l])=>l.map(([n,c])=>[p+c,n])));
 function choices(k){const o={};for(const p of SCENE[k]){const c=hexok(get(BYPART[p].id).color);if(c)o[p]=[c,kindOf(p,NAMES.get(p+c)||'')]}return o}
-const shot=(k,full=1)=>`<div class="shot" data-shot="${k}" style="background-image:url(render-${k==='kit'?'kitchen':'house'}-plain.jpg)"><canvas class="pic" role="img" aria-label="${k==='kit'?'Kitchen with the chosen finishes. Tap a part to choose its color':'Outside of the house with the chosen finishes. Tap a part to choose its color'}"></canvas><canvas class="ol" aria-hidden="true"></canvas><span class="wait" role="status">Loading the view…</span>${full?'<button class="full" data-do="full">Full screen</button>':''}</div>`;
-function showShot(){const el=main.querySelector('.shot[data-shot]');if(!el)return;const k=el.dataset.shot,go=()=>{if(!el.isConnected)return;HOUSE[k].set(choices(k)).draw(el.querySelector('.pic'));el.classList.add('on')};
-  if(HOUSE[k].out)go();else HOUSE[k].load().then(go,()=>{el.querySelector('.wait').textContent='The view could not load. Check your connection'})}
-let olt=0;function flash(){const c=main.querySelector('.shot .ol'),k=S.scene;if(!c||!HOUSE[k].out)return;HOUSE[k].outline(c,S.part);c.classList.add('show');clearTimeout(olt);olt=setTimeout(()=>c.classList.remove('show'),900)}
-function openFull(k){S.scene=k;$('fbar').querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===k));if(!$('full').open)$('full').showModal();HOUSE[k].load().then(v=>{if(S.scene!==k)return;v.set(choices(k)).draw($('fpic'));const s=$('fscroll');s.scrollLeft=(s.scrollWidth-s.clientWidth)/2},()=>{$('full').close();toast('The view could not load. Check your connection')})}
+const TURN=`<div class="ctl lt"><button data-v="l" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-v="r" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`,ZOOM=`<div class="ctl rt"><button data-v="out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-v="in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>`;
+const inner=k=>`<div class="stage"><div class="zoom"><canvas class="pic" role="img" aria-label="${k==='kit'?'Kitchen':'Outside of the house'} with the chosen finishes"></canvas><canvas class="ol" aria-hidden="true"></canvas></div></div><span class="wait" role="status">Loading the view…</span>${k==='ext'?TURN:''}${ZOOM}`;
+const shot=k=>`<div class="shot" data-shot="${k}" ${k==='ext'&&S.angle?'':`style="background-image:url(${k==='kit'?'render-kitchen-plain':'house360-plain'}.jpg)"`}>${inner(k)}<button class="full" data-do="full">Full screen</button></div>`;
+let view=null,fview=null,hinted=false;try{hinted=localStorage.getItem('ghc-hint')==='1'}catch{}
+function used(){if(hinted)return;hinted=true;try{localStorage.setItem('ghc-hint','1')}catch{}document.querySelectorAll('.hint').forEach(x=>x.classList.add('gone'))}
+const viewer=(el,k,more)=>{if(!hinted&&!el.querySelector('.hint'))el.insertAdjacentHTML('beforeend',`<span class="hint">${k==='ext'?'Drag to turn, pinch to zoom':'Pinch to zoom'}</span>`);
+  return new Viewer(el,k,{angle:S.angle,choices:()=>choices(k),onangle:a=>{if(k==='ext')S.angle=a},used,fail:()=>{const w=el.querySelector('.wait');if(w)w.textContent='The view could not load. Check your connection'},...more})};
+function chip(){$('chips')?.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})}
+function showShot(){const el=main.querySelector('.shot[data-shot]');if(!el)return;if(view?.el===el)view.show();else view=viewer(el,el.dataset.shot,{pick:p=>{S.part=p;paint();view.flash(p);chip()}})}
+function ftray(){const it=BYPART[S.part],v=get(it.id);$('ftray').hidden=false;const x=$('ftray').querySelector('div')?.scrollLeft||0;$('ftray').innerHTML=`<p>${esc(short(it.label))}${v.color?': '+esc(NAMES.get(S.part+v.color)||''):''}</p><div role="group" aria-label="Color">${(PAL[S.part]||METAL).map(([n,c])=>`<button data-color="${c}" data-n="${n}" aria-label="${n}" title="${n}" aria-pressed="${v.color===c}"><i style="background:${c}"></i></button>`).join('')}</div>`;$('ftray').querySelector('div').scrollLeft=x}
+function openFull(k){S.scene=k;$('fbar').querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===k));$('ftray').hidden=true;$('fview').classList.remove('on','zoomed');$('fview').innerHTML=inner(k);if(!$('full').open)$('full').showModal();
+  fview=viewer($('fview'),k,{whole:true,pick:p=>{S.part=p;ftray();fview.flash(p)}})}
+$('ftray').onclick=e=>{const b=e.target.closest('[data-color]');if(!b)return;pick(BYPART[S.part].id,b.dataset.color,b.dataset.n);fview.show();ftray()};
 $('fbar').onclick=e=>{const k=e.target.dataset.f;if(k)openFull(k);if(e.target.id==='fx')$('full').close()};
-$('full').addEventListener('close',()=>{if(!SCENE[S.scene].includes(S.part))S.part=SCENE[S.scene][0];render()});
+$('full').addEventListener('close',()=>{$('fview').innerHTML='';fview=null;if(!SCENE[S.scene].includes(S.part))S.part=SCENE[S.scene][0];render()});
 
 /* ---------- views ---------- */
 const pct=(n,t)=>t?100*n/t:0;
@@ -275,7 +289,7 @@ function more(){const N=Object.entries(S.notes).sort((a,b)=>a[1].at-b[1].at),row
   ${N.map(([id,n])=>`<div class="ord"><div><span class="small">${esc(n.screen)}</span><p style="white-space:pre-wrap">${esc(n.text)}</p></div><button class="btn" data-rmnote="${esc(id)}">Remove</button></div>`).join('')}
   <h2 class="grp">Jobs</h2>${S.job?row('Print the selection schedule','Every item with its selection, supplier and status, plus signature lines. Choose Save as PDF to email it.','<button class="btn" data-do="print">Print</button>')+row('Save a copy of this job','Makes a file you can keep as a backup, or open on another phone or computer.','<button class="btn" data-do="export">Save file</button>'):''}${row('Open a job file','Loads a job that was saved from this app.','<button class="btn" data-do="import">Open file</button>')}
   <h2 class="grp">Help</h2>${row('How to use the app','A short guide, one step at a time.','<button class="btn" data-do="guide">Open guide</button>')}
-  <h2 class="grp">About</h2><p>Gill Home Construction planner, version ${APP_VERSION}.</p><p class="small" style="max-width:62ch;margin-top:6px">Jobs are saved in this browser on this device only. They are not sent anywhere and do not appear on other devices. Clearing browser data erases them, so save a copy of any job that matters. To add the app to a phone’s home screen, use Add to Home Screen in the browser’s share or menu button.</p></div>`}
+  <h2 class="grp">About</h2>${row('Version '+APP_VERSION,'The app looks for updates by itself and tells you when one is ready.','<button class="btn" data-do="check">Check now</button>')}<p class="small" style="max-width:62ch;margin-top:6px">Jobs are saved in this browser on this device only. They are not sent anywhere and do not appear on other devices. Clearing browser data erases them, so save a copy of any job that matters. To add the app to a phone’s home screen, use Add to Home Screen in the browser’s share or menu button.</p></div>`}
 function sugText(){return 'Suggestions for the Gill Home Construction app (version '+APP_VERSION+')\n\n'+Object.values(S.notes).sort((a,b)=>a.at-b.at).map((n,i)=>`${i+1}. [${n.screen}] ${n.text}`).join('\n\n')}
 function where(){return !S.job&&S.view!=='more'?'Start screen':S.view==='house'?(S.scene==='kit'?'House, kitchen':'House, outside'):S.view==='list'?'Selections, '+(S.q?'search':SCHEDULE.find(a=>a.k===S.area).name):VIEWS[S.view]}
 function printJob(){const j=J(),L=all();$('print').innerHTML=`<h1>${esc(j.name)}</h1><p>Homeowner Selection Schedule, ${esc(j.builder)}</p><p>${esc((j.clients||[]).join(' and '))}${j.address?' / '+esc(j.address):''}</p><p>Printed ${new Date().toLocaleDateString('en-US')}</p>`+SCHEDULE.map(a=>{const m=A(a.k);return `<h2>${a.name}</h2>${a.groups.map(([g,n])=>`<h3>${n}</h3><table><tr><th>Selection item</th><th>Selection / product details</th><th>Supplier / notes</th><th>Status</th></tr>${L.filter(i=>i.group===g).map(i=>`<tr><td>${esc(i.label.replace(/^Other selection 2$/,'Other selection'))}</td><td>${esc(get(i.id).sel)}</td><td>${esc(get(i.id).sup)}</td><td>${STAT[stat(i.id)]}</td></tr>`).join('')}</table>`).join('')}${a.note?`<p>${a.note}</p>`:''}${m.note?`<p>${esc(m.note)}</p>`:''}<p>Selections due: ${day(m.due)||'______________'} &nbsp; Homeowner initials: ${esc(m.ini)||'__________'} &nbsp; Date: ${m.ini?new Date(m.iniAt).toLocaleDateString('en-US'):'__________'}</p>`}).join('')+`<h2>Homeowner approval</h2><p>Signatures confirm the recorded selections. Items remain subject to contractor review, availability, applicable allowances and any required written change approval. This schedule does not add items to the contracted scope.</p>`+[...(j.clients||[]),(j.builder||'Builder')+' representative'].map(n=>`<p class="sg">______________________________________ &nbsp;&nbsp; __________________<br>${esc(n)} &nbsp;&nbsp; / Date</p>`).join('');window.print()}
@@ -296,7 +310,7 @@ $('ifile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
   $('itext').textContent=`You already have a job called ${d.job.name}. Replace it with the file, or keep both?`;$('ibtn').innerHTML='<button class="btn main" id="i1">Replace</button><button class="btn" id="i2">Keep both</button><button class="btn" id="i3">Cancel</button>';$('i1').onclick=()=>put(same);$('i2').onclick=()=>{d.job.name+=' (copy)';put('j'+Date.now().toString(36))};$('i3').onclick=()=>$('idlg').close();$('idlg').showModal()};
 $('sug').onclick=()=>{$('swhere').textContent='About: '+where();$('sdlg').showModal();$('stext').focus()};$('scancel').onclick=()=>$('sdlg').close();
 $('sf').onsubmit=e=>{e.preventDefault();const t=$('stext').value.trim();if(!t)return;const id='s'+Date.now().toString(36);S.notes[id]={screen:where(),text:t,at:Date.now()};save('notes/'+id,S.notes[id]);$('stext').value='';$('sdlg').close();toast('Saved on this device. Send it from More when you are done');if(S.view==='more')render()};
-function doMore(k){if(k==='guide')guide(0);if(k==='full')openFull(S.scene);if(k==='sample'){for(const p in SAMPLE){const d={...SAMPLE[p]};if(p==='jobs/sample'){d.n=Date.now();S.jobs.sample=d}save(p,d)}flush();S.view='house';openJob('sample');toast('To remove it later: Edit job, then Delete')}
+function doMore(k){if(k==='check')checkNow();if(k==='guide')guide(0);if(k==='full')openFull(S.scene);if(k==='sample'){for(const p in SAMPLE){const d={...SAMPLE[p]};if(p==='jobs/sample'){d.n=Date.now();S.jobs.sample=d}save(p,d)}flush();S.view='house';openJob('sample');toast('To remove it later: Edit job, then Delete')}
   if(k==='print')printJob();if(k==='export')exportJob();if(k==='import')$('ifile').click();
   if(k==='share')navigator.share({title:'App suggestions',text:sugText()}).catch(()=>{});
   if(k==='copysug')navigator.clipboard.writeText(sugText()).then(()=>toast('Suggestions copied'),()=>toast('Copy was blocked by the browser'))}
@@ -320,11 +334,10 @@ const swap=id=>{const el=$('it-'+id),i=all().find(x=>x.id===id);if(el&&i)el.oute
 /* ---------- events ---------- */
 $('nav').onclick=e=>{const v=e.target.dataset.view;if(v)go(v)};
 $('job').onchange=e=>openJob(e.target.value);
-main.addEventListener('click',e=>{const pic=e.target.closest('.shot[data-shot] .pic');if(pic){const v=HOUSE[S.scene],b=pic.getBoundingClientRect(),q=v.d.w/b.width;if(!v.out)return;const p=v.at((e.clientX-b.left)*q,(e.clientY-b.top)*q,Math.round(12*q));if(p){S.part=p;paint();flash();$('chips').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'})}return}
-  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+main.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(t.id==='first')return dialog(true);
   if(d.scene)return S.scene=d.scene,S.part=SCENE[d.scene][0],render();
-  if(d.part){S.part=d.part;paint();flash();$('chips').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'});return}
+  if(d.part){S.part=d.part;paint();view?.face(d.part);view?.flash(d.part);chip();return}
   if('color' in d){pick(d.id,d.color,d.n);if(S.view==='house')paint();else swap(d.id);return}
   if(d.goto){const i=all().find(x=>x.id===d.goto);go('list',{area:i.area,q:'',stat:'all'});const el=$('it-'+i.id);el.scrollIntoView({block:'center'});$('se-'+i.id)?.focus({preventScroll:true});return}
   if(d.area)return go('list',{area:d.area,q:'',stat:'all'});
@@ -366,7 +379,7 @@ const GUIDE=[
  {t:'Start a job',pic:()=>`<div class="card"><b>New job</b><div><span class="cap">Job name</span><div class="fld">Smith house</div></div><div><span class="cap">Homeowners, separated by commas</span><div class="fld">Pat Smith, Lee Smith</div></div></div>`,
   l:['Tap <b>New job</b> and enter the job name, homeowners and address.','Every job starts with the full selection checklist.','Switch between jobs with the job name at the top of the screen.'],w:'Start a new job',f:()=>dialog(true)},
  {t:'Color the house',pic:()=>[1,2,3].map(i=>`<img src="render-look-${i}.jpg" alt=""${i===1?' class="on"':''}>`).join(''),paint:1,
-  l:['On <b>House</b>, tap a part of the picture, such as the roof or front door.','Tap a color and the picture changes right away.','Switch between <b>Outside</b> and <b>Kitchen</b>. Tap <b>Full screen</b> to show the homeowner.','It is an example house, so confirm colors against real samples.'],v:'house',w:'Go to House'},
+  l:['On <b>House</b>, tap a part of the picture, such as the roof or front door.','Drag the house to turn it all the way around. Pinch to zoom in.','Tap a color and it changes on every side.','Switch between <b>Outside</b> and <b>Kitchen</b>. Tap <b>Full screen</b> to show the homeowner.','It is an example house, so confirm colors against real samples.'],v:'house',w:'Go to House'},
  {t:'Fill in the selections',pic:()=>`<div class="card"><div class="ln"><b>Kitchen faucet</b><span class="st">Decided</span></div><div><span class="cap">Selection / product details</span><div class="fld">Pull-down, black</div></div><div><span class="cap">Supplier / notes</span><div class="fld">Plumbing supplier</div></div></div>`,
   l:['On <b>Selections</b>, pick an area and type the brand, model, color or finish.','Typing a selection marks it <b>Decided</b>. Change it to <b>Ordered</b>, or <b>N/A</b> if the house will not have it.','Add the supplier so your order list sorts itself.','Missing something? Tap <b>Add an item</b>.'],v:'list',w:'Go to Selections'},
  {t:'Set due dates and get initials',pic:()=>`<div class="card"><b>Cabinetry and countertops</b><div class="ln"><div style="flex:1"><span class="cap">Selections due</span><div class="fld">Jan 15</div></div><div style="flex:1"><span class="cap">Homeowner initials</span><div class="fld">PS</div></div></div><span class="late">2 changed since</span></div>`,
@@ -400,8 +413,14 @@ $('guide').addEventListener('keydown',e=>{if(e.key==='ArrowRight')guide(gi+1);if
     if(!n[S.job]){const id=n[want]?want:Object.keys(n).sort((a,b)=>(n[a].n||0)-(n[b].n||0))[0];if(id)openJob(id);else{S.job=null;render()}}else if(ch)refresh()});
   if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
   const newer=(a,b)=>{a=a.split('.');b=b.split('.');for(let i=0;i<3;i++)if(+a[i]!==+b[i])return +b[i]>+a[i];return false};
-  let last=0;const check=()=>{if(!location.protocol.startsWith('http')||Date.now()-last<6e5)return;last=Date.now();fetch('index.html?chk='+last,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=/APP_VERSION="(\d+\.\d+\.\d+)"/.exec(t),n=/APP_NOTES="([^"]*)"/.exec(t);if(v&&newer(APP_VERSION,v[1])){$('updv').textContent='Version '+v[1]+' is ready.';$('updn').textContent=n?n[1]:'';$('upd').hidden=false}}).catch(()=>{})};
-  $('updgo').onclick=()=>{flush();location.reload()};check();document.addEventListener('visibilitychange',()=>document.hidden||check());
+  let last=0;const live=location.protocol.startsWith('http'),bar=(a,b,c,f)=>{$('updv').textContent=a;$('updn').textContent=b;$('updgo').textContent=c;$('updgo').onclick=f;$('upd').hidden=false};
+  // Look for a newer version when the app opens, when it is brought back up, and every half hour while it stays open.
+  const check=async force=>{if(!live||(!force&&Date.now()-last<6e4))return;last=Date.now();try{const r=await fetch('index.html?chk='+last,{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text(),v=/APP_VERSION="(\d+\.\d+\.\d+)"/.exec(t),n=/APP_NOTES="([^"]*)"/.exec(t);
+    if(v&&newer(APP_VERSION,v[1]))bar('Version '+v[1]+' is ready.',n?n[1]:'','Update now',()=>{flush();location.reload()});else if(force)toast('You have the latest version, '+APP_VERSION)}catch{if(force)toast('Could not check. Try again when you are online')}};
+  checkNow=()=>check(true);
+  // After an update, say what changed. Someone brand new has nothing to compare, so they see no notice.
+  try{const seen=localStorage.getItem('ghc-seen'),used=seen||localStorage.getItem('ghc-job')||Object.keys(mem).length;if(used&&seen!==APP_VERSION)bar('Updated to version '+APP_VERSION+'.',APP_NOTES,'Got it',()=>{$('upd').hidden=true;try{localStorage.setItem('ghc-seen',APP_VERSION)}catch{}});else localStorage.setItem('ghc-seen',APP_VERSION)}catch{}
+  check();document.addEventListener('visibilitychange',()=>document.hidden||check());setInterval(()=>document.hidden||check(),18e5);
 }
 }
 </script></body></html>

@@ -1,0 +1,20 @@
+Gill Home Construction 1.3.0
+
+What's new
+- Turn the house all the way around: drag it, or use the arrow buttons. The back, both ends, carport and patio can all be designed.
+- Pinch to zoom on the house and the kitchen, with + and - buttons too. Drag to move around while zoomed in.
+- Picking a part that is out of sight turns the house to show it.
+- Full screen can now change finishes: tap a part, then tap a color.
+- Update notices: the app looks for a new version when it opens, when it is brought back up, and every half hour while open. After an update it says what changed. More > Check now looks right away.
+
+Files changed
+- All files starting with "house360-" (new)
+- index.html, render.js, sw.js, README.md, RELEASE-1.3.0.txt
+
+Install
+1. Open the g-home repository and choose Add file > Upload files.
+2. Drag in every file from this folder and choose Commit changes.
+3. Wait a minute or two, then open the app.
+Saved jobs are not affected. The old "render-house-" files in the repository are no longer used and can be deleted.
+
+Every release: raise APP_VERSION and write APP_NOTES in index.html. That is what makes the notice appear.

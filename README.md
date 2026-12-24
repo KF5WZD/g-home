@@ -14,7 +14,8 @@ Live site, once GitHub Pages is on: https://kf5wzd.github.io/g-home/
 | `index.html` | The app. Changes with almost every release. |
 | `schedule.js` | The list of areas and selection items. |
 | `sample.js` | A made-up example job, added only on request. |
-| `render.js`, `render-*` | The photo-style views and the picture layers behind them. |
+| `render.js`, `render-*` | The photo-style views, the kitchen layers and the example pictures. |
+| `house360-*` | The house from 24 sides, plus a small set used while it turns. |
 | `store.js` | Saves jobs in the browser. |
 | `sw.js` | Offline support. |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | Home screen install. |
@@ -25,3 +26,5 @@ Only in the browser on each person's device. Nothing is sent to GitHub or anyone
 
 ## Updating
 Upload the files the release lists, `index.html` last. People who have the app open see a banner and tap **Update now**.
+
+The notice depends on two lines near the top of `index.html`: raise `APP_VERSION` and describe the change in `APP_NOTES` with every release, however small.
