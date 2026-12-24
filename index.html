@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Gill Home Construction</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Selection planner for Gill Home Construction jobs: finishes, order list and sign-off.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#a8341c">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gill Home">
+<meta property="og:title" content="Gill Home Construction"><meta property="og:description" content="Home selection planner"><meta property="og:image" content="https://kf5wzd.github.io/g-home/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>var APP_VERSION="1.0.0",APP_NOTES="First version: house and kitchen drawings, 127 selections, order list, sign-off, printing and suggestions.";</script>
+<style>
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(barlow-latin-400-normal.woff2)}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(barlow-latin-600-normal.woff2)}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(barlow-semi-condensed-latin-700-normal.woff2)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141a1c);--ink:light-dark(#1b2326,#eef2f1);--soft:light-dark(#566267,#a5b1b3);--line:light-dark(#d5dcdd,#354044);--field:light-dark(#f3f6f6,#1f282b);--sky:light-dark(#b9deeb,#1d3f4d);--grass:light-dark(#7fa65a,#3f5c33);--red:light-dark(#a8341c,#f08a70);--onred:light-dark(#fff,#1b0f0b);--ok:light-dark(#1d6480,#83c8e0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
+textarea{resize:vertical;display:block;field-sizing:content}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.btn{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-weight:600}
+.btn.main{background:var(--red);color:var(--onred);border-color:var(--red)}
+.w{max-width:1120px;margin:auto;padding-inline:max(16px,3vw)}
+.small{font-size:14px;color:var(--soft)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.brand .w{display:flex;gap:10px;align-items:center;padding-block:8px;font:700 19px "Barlow Semi Condensed",sans-serif}.brand{background:#a8341c;color:#fff}.brand img{border-radius:5px}
+#upd{background:var(--ink);color:var(--bg)}#upd .w{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:10px}#upd .btn{color:var(--ink);flex:none}
+#sug{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:6;background:var(--ink);color:var(--bg);border:0;border-radius:24px;min-height:48px;padding:8px 20px;font-weight:600;box-shadow:0 3px 12px #0005}
+#print{display:none}
+@media print{body>*:not(#print){display:none!important}:root{color-scheme:light!important}#print{display:block;font-size:10.5pt;color:#000}#print h1{font-size:20pt}#print h2{font-size:14pt;margin:16pt 0 4pt;break-after:avoid}#print h3{font-size:11pt;margin:8pt 0 3pt;break-after:avoid}#print table{width:99.6%;border-collapse:collapse;table-layout:fixed}#print td,#print th{border:1px solid #888;padding:3pt 5pt;text-align:left;vertical-align:top;overflow-wrap:anywhere}#print tr{break-inside:avoid}#print th:last-child,#print td:last-child{width:52pt}#print .sg{margin-top:22pt;break-inside:avoid}}
+header .w{display:flex;gap:10px;align-items:center;padding-block:10px;flex-wrap:wrap}
+header select{flex:1 1 0;width:0;text-overflow:ellipsis;font:700 20px "Barlow Semi Condensed",sans-serif;background:transparent;border-color:transparent;padding-left:4px}
+#saved{font-size:14px;color:var(--soft);flex:none}
+@media(max-width:600px){header .w{gap:6px}header .btn{padding-inline:10px}#saved{order:9;flex-basis:100%;font-size:13px}#saved:empty{display:none}}
+#saved.bad{color:var(--red);font-weight:600}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+nav .w{display:flex;padding-inline:max(4px,3vw)}
+nav button{flex:1;min-height:48px;border:0;background:none;font-weight:600;font-size:15px;padding:6px 2px;border-bottom:3px solid transparent;color:var(--soft)}
+nav button[aria-current=page]{color:var(--ink);border-color:var(--red)}
+</style>
+<div id="upd" hidden><div class="w"><p><b id="updv"></b> <span id="updn"></span></p><button class="btn" id="updgo">Update now</button></div></div>
+<div class="brand"><div class="w"><img src="icon-192.png" alt="" width="28" height="28">Gill Home Construction</div></div>
+<header><div class="w"><select id="job" aria-label="Job"></select><span id="saved" role="status"></span><button class="btn" id="editjob">Edit job</button><button class="btn" id="newjob">New job</button></div></header>
+<nav aria-label="Views"><div class="w" id="nav"></div></nav>
+<style>
+main{min-height:70vh;padding-bottom:96px}
+.scene{background:var(--sky);position:relative}
+.scene .w{padding-block:18px 0}
+.scene.kit{background:var(--wallbg,var(--field))}
+.scene h1{font-size:clamp(30px,6vw,46px)}
+.count{font-size:17px;margin-top:4px}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden;margin-top:12px}
+.seg button{min-height:44px;border:0;background:transparent;padding:6px 18px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scene svg{overflow:visible;display:block;width:100%;max-width:980px;margin:8px auto 0;--blank:light-dark(#fbfcfc,#dfe7e8);stroke:#1b2326;stroke-width:1.6;stroke-linejoin:round}
+svg [data-p]{cursor:pointer;transition:fill .35s}
+svg [data-p].on{stroke:#a8341c;stroke-width:3.5}
+.scene{overflow:clip}
+.scene .w{position:relative;z-index:1}
+.tray{border-bottom:1px solid var(--line);padding-block:14px 18px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 10px;scrollbar-width:thin}
+.chips button{flex:none;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 12px;display:flex;gap:8px;align-items:center}
+.chips button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
+.dot{width:18px;height:18px;border-radius:50%;border:1px solid var(--soft);flex:none;background:var(--bg)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.sw{align-items:start}.link,.ord .btn{white-space:nowrap;flex:none}
+.sw button{border:0;background:none;padding:0;font-size:13px;line-height:1.2;text-align:left;min-height:66px}
+.sw i{display:block;height:44px;border-radius:5px;border:1px solid light-dark(#0003,#fff4);margin-bottom:4px}
+.sw button[aria-pressed=true]{font-weight:600}.sw button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--red)}
+.trayhead{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px}
+.trayhead h2{font-size:20px}
+.link{border:0;background:none;color:var(--red);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0;text-align:left}
+.sec{padding-top:28px}.sec h2{font-size:26px;margin-bottom:10px}
+.area{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:13px 0;align-items:baseline}
+.area b{font-size:18px;font-weight:600}
+.area .bar{grid-column:1/-1;height:8px;background:var(--field);border-radius:4px;overflow:hidden;display:flex;margin-top:6px}
+.bar i{background:var(--ok);height:100%}.bar i.o{background:var(--ink)}
+.late{color:var(--red);font-weight:600}
+@media(min-width:760px){.areas{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-block:16px 4px}
+.tools #q{grid-column:1/-1}
+@media(min-width:760px){.tools{grid-template-columns:2fr 1.4fr 1fr}.tools #q{grid-column:auto}}
+.ahead{display:grid;gap:12px;padding-block:22px 10px}
+.ahead h1{font-size:clamp(28px,5vw,38px)}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:760px){.meta{grid-template-columns:220px 260px 1fr;align-items:end}.meta .small{grid-column:auto}}
+.meta>.small{grid-column:1/-1}
+label{display:block;font-size:14px;color:var(--soft)}label>input,label>textarea,label>select{margin-top:3px;font-size:16px;color:var(--ink)}
+.note{background:var(--field);padding:10px 14px;border-radius:6px}
+.grp{font-size:22px;padding-block:22px 6px}
+.item{border-top:1px solid var(--line);padding-block:14px;display:grid;gap:10px}
+.item .top{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.item h3{font:600 17px/1.3 Barlow,sans-serif}
+.item .top select{width:auto;flex:none;font-weight:600;padding-right:8px}
+.item[data-s=decided] .top select{color:var(--ok);border-color:var(--ok)}
+.item[data-s=ordered] .top select{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.item[data-s=na]{opacity:.72}
+.two{display:grid;gap:10px}@media(min-width:760px){.two{grid-template-columns:3fr 2fr}}
+.mini{display:flex;gap:4px;flex-wrap:wrap}.mini button{width:44px;height:44px;border:0;background:none;padding:6px}
+.mini i{display:block;width:32px;height:32px;border-radius:50%;border:1px solid light-dark(#0004,#fff5)}.mini button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--red)}
+.empty{padding:36px 0;color:var(--soft);max-width:56ch}
+.ord{border-top:1px solid var(--line);padding-block:12px;display:flex;gap:14px;justify-content:space-between;align-items:center}
+.ord p{overflow-wrap:anywhere}
+.sup{font-size:20px;padding-block:22px 6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sign{display:grid;gap:10px;border-top:1px solid var(--line);padding-block:16px}
+@media(min-width:760px){.sign{grid-template-columns:2fr 3fr 1.3fr;align-items:end}}
+.sign h3{font:600 17px/1.3 Barlow,sans-serif}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:22px;width:min(480px,calc(100vw - 32px))}
+dialog::backdrop{background:#0009}dialog form{display:grid;gap:12px}dialog h2{font-size:26px}
+#toast{position:fixed;left:16px;right:16px;bottom:76px;margin:auto;max-width:440px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:9}
+#toast button{border:0;background:none;font-weight:700;text-decoration:underline;min-height:40px}
+</style>
+<main id="main"><div class="w empty">Opening your jobs…</div></main>
+<dialog id="dlg" aria-labelledby="dh"><form id="jf"><h2 id="dh">New job</h2>
+<label>Job name<input id="jname" required maxlength="80"></label>
+<label>Homeowners, separated by commas<input id="jcl" maxlength="160"></label>
+<label>Site address<input id="jad" maxlength="160"></label>
+<label>Builder<input id="jbu" maxlength="80"></label>
+<div class="row"><button class="btn main" id="jsave">Save job</button><button class="btn" type="button" id="jcancel">Cancel</button><button class="link" type="button" id="jdel">Delete this job</button></div></form></dialog>
+<button id="sug">Suggest a change</button>
+<dialog id="sdlg" aria-labelledby="sh"><form id="sf"><h2 id="sh">Suggest a change</h2><p class="small" id="swhere"></p><label>What should change, or what is missing?<textarea id="stext" rows="4" maxlength="2000" required></textarea></label><div class="row"><button class="btn main">Save suggestion</button><button class="btn" type="button" id="scancel">Cancel</button></div></form></dialog>
+<dialog id="idlg" aria-labelledby="ih"><h2 id="ih">Open job file</h2><p id="itext" style="margin:10px 0 16px"></p><div class="row" id="ibtn"></div></dialog>
+<input type="file" id="ifile" accept=".json,application/json" hidden>
+<div id="print"></div>
+<div id="toast" role="status" hidden></div>
+<script src="schedule.js?v=1.0.0"></script>
+<script src="sample.js?v=1.0.0"></script>
+<script src="store.js?v=1.0.0"></script>
+<script>
+{
+const $=i=>document.getElementById(i), main=$('main');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const hexok=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'';
+const STAT={open:'Open',decided:'Decided',ordered:'Ordered',na:'N/A'};
+const VIEWS={house:'House',list:'Selections',order:'Orders',sign:'Sign-off',more:'More'};
+// Generic color names, not any manufacturer's range.
+const METAL=[['White','#f4f4f0'],['Galvalume','#b9c0c2'],['Light stone','#d8ceb8'],['Tan','#b89f7c'],['Ash gray','#9aa0a0'],['Charcoal','#474c4f'],['Matte black','#232527'],['Dark bronze','#43362d'],['Burnished slate','#5b5148'],['Barn red','#7e2a20'],['Rust red','#9a4a2f'],['Forest green','#2d4a38'],['Hawaiian blue','#3f6f8c'],['Navy','#263a52']];
+const FIN=[['White','#f4f4f0'],['Black','#232527'],['Dark bronze','#43362d'],['Natural cedar','#b0713e'],['Dark walnut','#5c3d28'],['Barn red','#7e2a20'],['Forest green','#2d4a38'],['Navy','#263a52'],['Gray','#8d9494'],['Clay','#b89f7c']];
+const WALL=[['Bright white','#f7f7f4'],['Warm white','#f1eadc'],['Greige','#cfc6b8'],['Soft gray','#cdd1d1'],['Sage','#a9b59c'],['Pale blue','#c3d3dc'],['Clay','#c79f86'],['Deep green','#34493d'],['Navy','#2b3c54']];
+const CAB=[['White','#f4f4f0'],['Cream','#ece2cc'],['Natural oak','#c39a68'],['Hickory','#a97545'],['Walnut','#5f412c'],['Sage','#8d9c82'],['Forest green','#33493c'],['Navy','#2a3b53'],['Charcoal','#474c4f'],['Black','#26282a']];
+const STONE=[['White quartz','#efefec'],['Marble look','#dedfe0'],['Concrete gray','#a4a6a4'],['Beige granite','#c6b295'],['Brown granite','#7a6250'],['Black granite','#2c2d2f'],['Soapstone','#4c5556'],['Butcher block','#b98550']];
+const FLOOR=[['White oak','#d3b78e'],['Natural hickory','#b5855a'],['Medium brown','#8c6442'],['Dark walnut','#543a29'],['Gray wash','#a9a39a'],['Slate tile','#666c6e'],['Cream tile','#ddd3c0'],['Polished concrete','#a5a7a5']];
+const MET2=[['Stainless','#b9c0c2'],['Black','#232527'],['White','#f4f4f0'],['Brushed brass','#c39a4c'],['Bronze','#5a4433'],['Polished chrome','#d6dcde']];
+const PAL={wall:WALL,ceil:WALL,itrim:WALL,grout:WALL,splash:[...STONE.slice(0,3),['Cream tile','#ece2cc'],['Sage tile','#a3b19a'],['Blue tile','#6d91a5'],['Terracotta','#b8674a'],['Black tile','#2c2d2f']],cab:CAB,island:CAB,ctop:STONE,itop:STONE,floor:FLOOR,pull:MET2,faucet:MET2,pendant:MET2,fridge:MET2,range:MET2,hood:[...MET2.slice(0,3),...CAB.slice(2,7)],column:FIN,pceil:FIN,door:FIN,french:FIN,sdoor:FIN,cport:FIN,pframe:FIN,wframe:FIN,iframe:FIN};
+const SCENE={ext:['roof','siding','trim','door','wframe','column','gutter','down','fascia','drip','pceil','cport','pframe','french','sdoor'],kit:['cab','island','ctop','itop','splash','grout','wall','ceil','floor','itrim','iframe','hood','range','fridge','pendant','pull','faucet']};
+const BYPART=Object.fromEntries(ITEMS.filter(i=>i.part).map(i=>[i.part,i]));
+
+const S={notes:{},jobs:{},items:{},job:null,view:'house',scene:'ext',part:'roof',area:'ext',q:'',stat:'all',ready:false};
+let db=null,offItems=null,stale=false,undoFn=null;
+const pend=new Map(),busy=new Set();
+
+/* ---------- saving: one write at a time per document ---------- */
+function status(t,bad){$('saved').textContent=t;$('saved').className=bad?'bad':''}
+function save(path,data){pend.set(path,data?JSON.parse(JSON.stringify(data)):null);status('Saving…');clearTimeout(save[path]);save[path]=setTimeout(()=>push(path),450)}
+async function push(path,tries=0){
+  if(busy.has(path)||!pend.has(path))return;
+  if(!db){status('Not saved',true);return}
+  const d=pend.get(path);pend.delete(path);busy.add(path);let again=false;
+  try{d?await db.doc(path).set(d):await db.doc(path).delete();busy.delete(path)}
+  catch(e){busy.delete(path);if(!pend.has(path))pend.set(path,d);
+    if(tries<2&&(e.code==='unavailable'||e.code==='resource_exhausted')){setTimeout(()=>push(path,tries+1),900+Math.random()*900);return}
+    status(e.code==='invalid_argument'?'Not saved':'Not saved. This device’s storage is full or blocked',true);return}
+  if(pend.has(path))push(path);else if(!pend.size&&!busy.size)status('Saved')}
+addEventListener('pagehide',()=>[...pend.keys()].forEach(p=>push(p)));
+document.addEventListener('visibilitychange',()=>document.hidden&&[...pend.keys()].forEach(p=>push(p)));
+const flush=()=>[...pend.keys()].forEach(p=>push(p));
+const held=p=>pend.has(p)||busy.has(p);
+
+/* ---------- reading ---------- */
+const J=()=>S.jobs[S.job]||{};
+const get=id=>S.items[id]||{};
+const stat=id=>get(id).status||'open';
+const custom=()=>Object.entries(S.items).filter(([,v])=>v.custom).map(([id,v])=>({id,label:v.custom.label,area:v.custom.area,group:v.custom.group,own:true})).sort((a,b)=>a.id<b.id?-1:1);
+const all=()=>[...ITEMS,...custom()];
+const settled=id=>stat(id)!=='open';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const day=s=>{const m=/^(\d+)-(\d+)-(\d+)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''};
+const A=k=>(J().areas||{})[k]||{};
+function setItem(id,ch){S.items[id]={...get(id),...ch,at:Date.now()};save(`jobs/${S.job}/items/${id}`,S.items[id])}
+function setJob(ch){S.jobs[S.job]={...J(),...ch};save('jobs/'+S.job,S.jobs[S.job])}
+function setArea(k,ch){setJob({areas:{...J().areas,[k]:{...A(k),...ch}}})}
+
+function openJob(id){
+  if(offItems)offItems();offItems=null;S.job=id;S.items={};S.ready=!db;
+  try{localStorage.setItem('ghc-job',id)}catch{}
+  if(db)offItems=db.collection(`jobs/${id}/items`).onSnapshot(s=>{
+    if(S.job!==id)return;const n={};
+    s.docs.forEach(d=>n[d.id]=d.data());
+    for(const k of new Set([...Object.keys(n),...Object.keys(S.items)]))if(held(`jobs/${id}/items/${k}`)){if(S.items[k])n[k]=S.items[k];else delete n[k]}
+    const ch=!S.ready||JSON.stringify(n)!==JSON.stringify(S.items);S.items=n;S.ready=true;if(ch)refresh();
+  },()=>status('Lost connection. Reopen to continue',true));
+  render()}
+// Never rebuild the page under someone who is typing.
+function refresh(){const a=document.activeElement;if(a&&main.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))stale=true;else render()}
+main.addEventListener('focusout',()=>setTimeout(()=>{if(stale){stale=false;refresh()}},0));
+
+/* ---------- drawings ---------- */
+const V=p=>`data-p="${p}" fill="var(--${p},var(--blank))"`;
+const seams=(x1,x2,y1,y2,st,o=.28)=>{let d='';for(let x=x1;x<=x2;x+=st)d+=`M${x} ${y1}V${y2}`;return `<path d="${d}" fill="none" stroke-width="1" opacity="${o}" pointer-events="none"/>`};
+const win=(x,y,w,h,p='wframe')=>`<g><rect ${V(p)} x="${x}" y="${y}" width="${w}" height="${h}"/><path d="M${x+5} ${y+5}h${w/2-7.5}v${h-10}h-${w/2-7.5}zM${x+w/2+2.5} ${y+5}h${w/2-7.5}v${h-10}h-${w/2-7.5}z" fill="light-dark(#d9eef5,#ffe2a0)" stroke-width="1" pointer-events="none"/><path d="M${x+5} ${y+h*.62}L${x+w*.34} ${y+5}" stroke="#fff" opacity=".7" pointer-events="none"/></g>`;
+function EXT(){return `<svg viewBox="0 0 900 380" role="img" aria-label="Front of a metal-roofed house with carport, porch and screened patio">
+<path d="M-900 330H1800V381H-900z" fill="var(--grass)" stroke="none"/>
+<path d="M22 330H236V346H10z" fill="light-dark(#cfd2cf,#6f7776)" stroke="none"/><path d="M432 340h56l34 40H398z" fill="light-dark(#dcdedb,#808887)" stroke="none"/>
+<g stroke="none"><circle cx="842" cy="250" r="40" fill="light-dark(#5f8a45,#2f4a2a)"/><circle cx="870" cy="282" r="34" fill="light-dark(#4e773a,#283f24)"/><path d="M838 285h9v47h-9z" fill="#5c432f"/></g>
+<rect x="610" y="66" width="38" height="84" fill="light-dark(#a9695a,#7d4d42)"/><path d="M604 60h50v9h-50z" fill="#8f978f"/>
+<path d="M36 214H232V330H36z" fill="#1b2326" opacity=".2" stroke="none"/>
+<path ${V('cport')} d="M34 206H232V218H34z"/><path ${V('cport')} d="M42 218h11v112H42zM128 218h11v112h-11z"/>
+<path ${V('roof')} d="M22 206L62 160H240V206z"/><path d="${[60,86,112,138,164,190,216].map(x=>`M${x} 206L${x+(240-x)*.17} 160`).join('')}" fill="none" opacity=".28" stroke-width="1" pointer-events="none"/>
+<path ${V('siding')} d="M226 188H690V330H226z"/>${seams(238,686,190,330,12,.2)}
+<path ${V('trim')} d="M226 188h9v142h-9zM681 188h9v142h-9z"/>
+<path ${V('pframe')} d="M690 214H826V330H690z"/><path d="M698 222h36v100h-36zM741 222h36v100h-36zM784 222h35v100h-35z" fill="#41535a" fill-opacity=".62" pointer-events="none"/>
+<path ${V('french')} d="M747 236h26v86h-26z"/><path d="M751 241h7v76h-7zM762 241h7v76h-7z" fill="light-dark(#d9eef5,#ffe2a0)" stroke-width=".8" pointer-events="none"/>
+<path ${V('sdoor')} d="M786 232h31v90h-31z"/><path d="M791 237h21v36h-21zM791 279h21v38h-21z" fill="#41535a" fill-opacity=".7" stroke-width=".8" pointer-events="none"/>
+<path ${V('roof')} d="M684 214V166H800L838 214z"/><path d="M708 214V166M732 214V166M758 214L755 166M784 214L776 166M810 214L792 166" fill="none" opacity=".28" stroke-width="1" pointer-events="none"/>
+<path ${V('roof')} d="M208 184L262 86H654L708 184z"/><path d="${Array.from({length:20},(_,i)=>{const t=(i+1)/21;return `M${208+500*t} 184L${262+392*t} 86`}).join('')}" fill="none" opacity=".28" stroke-width="1" pointer-events="none"/>
+<path ${V('drip')} d="M206 182H710V187H206z"/><path ${V('gutter')} d="M204 187H712V197H204z"/>
+<path ${V('down')} d="M238 197h8v133h-8zM670 197h8v133h-8z"/>
+${win(264,222,62,66)}${win(592,222,62,66)}
+<path d="M346 206H574V330H346z" fill="#1b2326" opacity=".14" stroke="none"/>
+<path ${V('pceil')} d="M352 200H568V214H352z"/>
+${win(376,232,42,58)}${win(502,232,42,58)}
+<path ${V('trim')} d="M432 230h56v100h-56z"/><path ${V('door')} d="M439 237h42v93h-42z"/><path d="M447 245h26v34h-26z" fill="light-dark(#d9eef5,#ffe2a0)" stroke-width="1" pointer-events="none"/><circle cx="475" cy="292" r="2.6" fill="#d9b45a" pointer-events="none"/>
+<path ${V('siding')} d="M350 196L460 112L570 196z"/><path d="M382 196V172M404 196V155M426 196V138M448 196V121M472 196V121M494 196V138M516 196V155M538 196V172" fill="none" opacity=".22" stroke-width="1" pointer-events="none"/>
+<path ${V('roof')} d="M326 200L460 96L594 200H578L460 110L342 200z"/>
+<path ${V('fascia')} d="M342 194H578V205H342z"/>
+<path ${V('column')} d="M352 205h13v125h-13zM410 205h13v125h-13zM497 205h13v125h-13zM555 205h13v125h-13z"/>
+<path d="M340 330H580V340H340z" fill="light-dark(#cfd2cf,#8a9291)"/>
+<g stroke="none" fill="light-dark(#5b8640,#34522d)"><path d="M250 332c0-22 14-26 24-18 8-14 26-10 28 2 14-4 20 6 18 16zM590 332c0-18 12-24 22-16 8-12 24-10 28 4 12-2 18 4 18 12z"/></g></svg>`}
+function KIT(){const door=(x,y,w,h,p)=>`<rect ${V(p)} x="${x}" y="${y}" width="${w}" height="${h}"/><rect x="${x+6}" y="${y+6}" width="${w-12}" height="${h-12}" fill="none" opacity=".35" stroke-width="1" pointer-events="none"/>`;
+const pull=(x,y,h=16)=>`<rect ${V('pull')} x="${x}" y="${y}" width="5" height="${h}" rx="2" stroke-width="1"/>`;
+let tile='';for(let y=164;y<212;y+=12)for(let x=170+((y-164)/12%2)*12;x<730;x+=24)tile+=`M${x} ${y}v12`;for(let y=176;y<212;y+=12)tile+=`M160 ${y}H740`;
+return `<svg viewBox="0 0 900 380" role="img" aria-label="Kitchen with cabinets, range hood, window and island">
+<path ${V('floor')} d="M0 300H900V380H0z"/><path d="M0 318H900M0 342H900M120 300L60 380M260 300L225 380M400 300L390 380M540 300L555 380M680 300L715 380M810 300L870 380" fill="none" opacity=".22" stroke-width="1" pointer-events="none"/>
+<path ${V('wall')} d="M0 26H900V300H0z"/><path ${V('ceil')} d="M0 0H900V26H0z"/><path ${V('itrim')} d="M0 26H900V36H0zM0 288H60V300H0zM840 288H900V300H840z"/>
+<rect ${V('splash')} x="160" y="152" width="580" height="60"/><path data-p="grout" d="${tile}" fill="none" stroke="var(--grout,#1b2326)" stroke-width="1.6" stroke-opacity=".75"/>
+${[160,214].map(x=>door(x,58,54,94,'cab')).join('')}${pull(205,126)}${pull(218,126)}
+${[632,686].map(x=>door(x,58,54,94,'cab')).join('')}${pull(677,126)}${pull(690,126)}
+<g><rect ${V('itrim')} x="478" y="62" width="142" height="112"/><rect ${V('iframe')} x="486" y="70" width="126" height="96"/><path d="M493 77h52v82h-52zM553 77h52v82h-52z" fill="light-dark(#cfe9f3,#24485a)" pointer-events="none"/></g>
+<path ${V('hood')} d="M318 58h84v44l28 38v14H290v-14l28-38z"/>
+<rect ${V('fridge')} x="66" y="74" width="90" height="226" rx="3"/><path d="M66 218H156M111 74V218" fill="none" pointer-events="none"/><path d="M104 130v52M118 130v52M92 230h38" stroke-width="4" stroke-linecap="round" opacity=".6" pointer-events="none"/>
+${[160,214,262].map((x,i)=>door(x,222,i==2?28:i==0?54:48,78,'cab')).join('')}${[430,484,538,592,646,700].map((x,i)=>door(x,222,i==5?40:54,78,'cab')).join('')}
+${[205,218,280,475,488,583,596,691,704].map(x=>pull(x,232)).join('')}
+<rect ${V('range')} x="290" y="208" width="140" height="92"/><path d="M306 238h108v42H306z" fill="#1b2326" fill-opacity=".75" pointer-events="none"/><g fill="#1b2326" pointer-events="none"><circle cx="312" cy="222" r="4"/><circle cx="336" cy="222" r="4"/><circle cx="384" cy="222" r="4"/><circle cx="408" cy="222" r="4"/></g>
+<path ${V('ctop')} d="M156 210H290V222H156zM430 210H744V222H430z"/>
+<path data-p="faucet" d="M549 210v-24c0-14 20-14 20 0v5" fill="none" stroke="#1b2326" stroke-width="8" stroke-linecap="round"/><path d="M549 210v-24c0-14 20-14 20 0v5" fill="none" stroke="var(--faucet,var(--blank))" stroke-width="5" stroke-linecap="round" pointer-events="none"/>
+<path d="M330 26v64M460 26v64M590 26v64" fill="none" pointer-events="none"/>${[330,460,590].map(x=>`<path ${V('pendant')} d="M${x-7} 90h14l17 26h-48z"/><path d="M${x-10} 117h20" stroke="#ffd98a" stroke-width="4" pointer-events="none"/>`).join('')}
+<path d="M208 366H712V374H208z" fill="#1b2326" opacity=".3" stroke="none"/>
+${[220,340,460,580].map(x=>door(x,276,120,92,'island')).join('')}${[326,350,566,590].map(x=>pull(x,288)).join('')}
+<path ${V('itop')} d="M200 260H720V276H200z"/></svg>`}
+
+/* ---------- views ---------- */
+const pct=(n,t)=>t?100*n/t:0;
+function areaStats(k){const l=all().filter(i=>i.area===k);return{t:l.length,d:l.filter(i=>settled(i.id)).length,o:l.filter(i=>stat(i.id)==='ordered').length}}
+function dueText(k){const d=A(k).due,s=areaStats(k);if(s.d===s.t)return'All settled';if(!d)return'No due date';return d<today()?`<span class="late">Was due ${day(d)}</span>`:'Due '+day(d)}
+function counts(){const l=all(),d=l.filter(i=>settled(i.id)).length;return{t:l.length,d,toOrder:l.filter(i=>stat(i.id)==='decided').length}}
+function countLine(){const c=counts();return `${c.d} of ${c.t} selections settled, ${c.toOrder} ready to order`}
+function house(){const kit=S.scene==='kit';return `
+<div class="scene" id="scene"><div class="w"><h1>${esc(J().name)}</h1><p class="count" id="count">${countLine()}</p>
+<div class="seg" role="group" aria-label="Drawing"><button data-scene="ext" aria-pressed="${!kit}">Outside</button><button data-scene="kit" aria-pressed="${kit}">Kitchen</button></div>${kit?KIT():EXT()}</div></div>
+<div class="tray"><div class="w"><div class="chips" id="chips"></div><div id="tray"></div></div></div>
+<div class="w sec"><h2>Selections by area</h2><div class="areas" id="areas"></div></div>`}
+function paint(){const sv=main.querySelector('.scene svg');if(!sv)return;
+  for(const p in BYPART){const c=hexok(get(BYPART[p].id).color);c?sv.style.setProperty('--'+p,c):sv.style.removeProperty('--'+p)}
+  sv.querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('on',e.dataset.p===S.part));
+  const x=$('chips').scrollLeft;
+  $('chips').innerHTML=SCENE[S.scene].map(p=>`<button data-part="${p}" aria-pressed="${p===S.part}"><span class="dot" style="background:${hexok(get(BYPART[p].id).color)||'transparent'}"></span>${esc(short(BYPART[p].label))}</button>`).join('');$('chips').scrollLeft=x;
+  const it=BYPART[S.part],v=get(it.id);
+  $('tray').innerHTML=`<div class="trayhead"><div><h2>${esc(it.label)}</h2><p class="small">${v.sel?esc(v.sel):'Pick a color, or tap another part of the drawing'}</p></div><button class="link" data-goto="${it.id}">Add details</button></div>
+  <div class="sw">${(PAL[S.part]||METAL).map(([n,c])=>`<button data-color="${c}" data-n="${n}" data-id="${it.id}" aria-pressed="${v.color===c}"><i style="background:${c}"></i>${n}</button>`).join('')}${v.color?`<button data-color="" data-id="${it.id}"><i style="background:linear-gradient(to top right,transparent 48%,var(--red) 48% 52%,transparent 52%)"></i>Clear</button>`:''}</div>
+  <p class="small" style="margin-top:12px">This is a simplified drawing, not the house plans. Colors are generic, so confirm against real samples.</p>`;
+  $('count').textContent=countLine();
+  $('areas').innerHTML=SCHEDULE.map(a=>{const s=areaStats(a.k);return `<button class="area" data-area="${a.k}"><b>${a.name}</b><span>${s.d} of ${s.t}</span><span class="small">${dueText(a.k)}</span><span class="bar"><i class="o" style="width:${pct(s.o,s.t)}%"></i><i style="width:${pct(s.d-s.o,s.t)}%"></i></span></button>`}).join('')}
+const short=l=>l.replace(/ (style|material) \/ (finish|color)| \/ (sheen|dining|cooktop)| finish$| color$|Metal |Kitchen (?!\/)| panel| fixtures/g,'').replace(/^./,c=>c.toUpperCase());
+function itemHTML(i){const v=get(i.id),s=stat(i.id);return `<article class="item" data-item="${i.id}" data-s="${s}" id="it-${i.id}"><div class="top"><h3>${esc(i.label.replace(/ 2$/,m=>i.group==='extra'?'':m))}</h3><select id="st-${i.id}" data-f="status" aria-label="Status of ${esc(i.label)}">${Object.entries(STAT).map(([k,n])=>`<option value="${k}"${k===s?' selected':''}>${n}</option>`).join('')}</select></div>
+${s==='na'?'':`<div class="two"><label>Selection / product details<textarea rows="1" id="se-${i.id}" data-f="sel" maxlength="600">${esc(v.sel)}</textarea></label><label>Supplier / notes<textarea rows="1" id="su-${i.id}" data-f="sup" maxlength="600">${esc(v.sup)}</textarea></label></div>
+${i.part?`<div class="mini" role="group" aria-label="Color">${(PAL[i.part]||METAL).map(([n,c])=>`<button data-color="${c}" data-n="${n}" data-id="${i.id}" aria-label="${n}" title="${n}" aria-pressed="${v.color===c}"><i style="background:${c}"></i></button>`).join('')}</div>`:''}`}
+${i.own?`<button class="link" data-rm="${i.id}">Remove this item</button>`:''}</article>`}
+function list(){return `<div class="w"><div class="tools"><input id="q" type="search" placeholder="Search all selections" aria-label="Search all selections" value="${esc(S.q)}"><select id="area" aria-label="Area">${SCHEDULE.map(a=>`<option value="${a.k}"${a.k===S.area?' selected':''}>${a.name}</option>`).join('')}</select><select id="stat" aria-label="Show">${[['all','Show all'],...Object.entries(STAT)].map(([k,n])=>`<option value="${k}"${k===S.stat?' selected':''}>${n}${k==='all'?'':' only'}</option>`).join('')}</select></div><div id="rows"></div></div>`}
+function rows(){const q=S.q.trim().toLowerCase(),L=all(),ok=i=>(S.stat==='all'||stat(i.id)===S.stat)&&(!q||[i.label,get(i.id).sel,get(i.id).sup,SCHEDULE.find(a=>a.k===i.area)?.name].join(' ').toLowerCase().includes(q));
+  const grp=(a,edit)=>a.groups.map(([g,n])=>{const l=L.filter(i=>i.group===g&&ok(i));return l.length||edit?`<h2 class="grp">${n}</h2>${l.map(itemHTML).join('')||'<p class="small">Nothing here with that status.</p>'}${edit?`<button class="link" data-add="${g}" data-ar="${a.k}">Add an item</button>`:''}`:''}).join('');
+  if(q){$('rows').innerHTML=SCHEDULE.map(a=>grp(a)).join('')||'<p class="empty">No selections match that search.</p>';return}
+  const a=SCHEDULE.find(x=>x.k===S.area),m=A(a.k),n=SCHEDULE.indexOf(a),nx=SCHEDULE[n+1],note=a.note||'';
+  $('rows').innerHTML=`<div class="ahead"><h1>${a.name}</h1><div class="meta"><label>Selections due<input type="date" id="due" value="${esc(m.due)}"></label><label>Homeowner initials<input id="ini" maxlength="12" autocomplete="off" value="${esc(m.ini)}"></label><p class="small" id="inistat">${iniText(a.k)}</p></div>${note?`<p class="note">${note}</p>`:''}<label>Notes for this area<textarea rows="1" id="anote" maxlength="1000">${esc(m.note)}</textarea></label></div>${grp(a,1)}${nx?`<p style="padding-top:24px"><button class="btn main" data-area="${nx.k}">Next: ${nx.name}</button></p>`:''}`}
+function iniText(k){const m=A(k);if(!m.ini)return areaStats(k).d+' of '+areaStats(k).t+' settled';
+  const ch=all().filter(i=>i.area===k&&(get(i.id).cat||0)>m.iniAt).length;return `Initialed ${esc(m.ini)} on ${new Date(m.iniAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`+(ch?`. <span class="late">${ch} changed since</span>`:'')}
+function order(){const L=all().filter(i=>stat(i.id)==='decided'),by={};L.forEach(i=>(by[(get(i.id).sup||'').split('\n')[0].trim()||'No supplier yet']??=[]).push(i));
+  const O=all().filter(i=>stat(i.id)==='ordered');const row=(i,b)=>`<div class="ord"><div><b>${esc(i.label)}</b><p>${esc(get(i.id).sel||'No details written yet')}</p></div>${b}</div>`;
+  return `<div class="w"><div class="ahead"><h1>${L.length?`${L.length} ready to order`:'Nothing waiting to be ordered'}</h1><p>${L.length?'Verify pricing and availability before ordering.':'When a selection is marked Decided it shows up here, grouped by supplier.'}</p>${L.length?'<div class="row"><button class="btn main" id="copy">Copy order list</button></div>':''}</div>
+  ${Object.keys(by).sort().map(s=>`<h2 class="sup">${esc(s)}</h2>${by[s].map(i=>row(i,`<button class="btn" data-set="ordered" data-id="${i.id}">Mark ordered</button>`)).join('')}`).join('')}
+  ${O.length?`<h2 class="sup">Already ordered</h2>${O.map(i=>row(i,`<button class="btn" data-set="decided" data-id="${i.id}">Undo</button>`)).join('')}`:''}</div>`}
+function sign(){const c=counts(),j=J(),ppl=[...(j.clients||[]).map(n=>[n,'Homeowner']),[(j.builder||'Builder')+' representative','']];
+  return `<div class="w"><div class="ahead"><h1>${c.t-c.d?`${c.t-c.d} selections still open`:'Every selection is settled'}</h1><p class="note">Signatures confirm the recorded selections. Items remain subject to contractor review, availability, applicable allowances and any required written change approval. This schedule does not add items to the contracted scope.</p></div>
+  <h2 class="grp">Initials by area</h2><div class="areas">${SCHEDULE.map(a=>`<button class="area" data-area="${a.k}"><b>${a.name}</b><span>${A(a.k).ini?'':'Not initialed'}</span><span class="small">${iniText(a.k)}</span></button>`).join('')}</div>
+  <h2 class="grp">Final approval</h2>${ppl.map(([n,r],x)=>{const s=(j.signs||{})['s'+x]||{};return `<div class="sign"><h3>${esc(n)}${r?`<br><span class="small">${r}</span>`:''}</h3><label>Type full name to approve<input id="sg${x}" data-sign="${x}" maxlength="80" autocomplete="off" value="${esc(s.name)}"></label><label>Date<input type="date" id="sd${x}" data-sdate="${x}" value="${esc(s.date)}"></label></div>`}).join('')}
+  <p class="small">A typed name here is a record of approval. Keep signed paperwork for anything the contract requires in writing.</p></div>`}
+function more(){const N=Object.entries(S.notes).sort((a,b)=>a[1].at-b[1].at),row=(h,p,b)=>`<div class="ord"><div><b>${h}</b><p class="small">${p}</p></div>${b}</div>`;
+  return `<div class="w"><div class="ahead"><h1>${N.length?`${N.length} suggestion${N.length>1?'s':''} to send`:'Your suggestions'}</h1><p>${N.length?'Send these in a text or email when you are done looking around.':'Tap Suggest a change on any screen. Your notes collect here, ready to send in one message.'}</p>${N.length?`<div class="row">${navigator.share?'<button class="btn main" data-do="share">Send suggestions</button>':''}<button class="btn" data-do="copysug">Copy suggestions</button></div>`:''}</div>
+  ${N.map(([id,n])=>`<div class="ord"><div><span class="small">${esc(n.screen)}</span><p style="white-space:pre-wrap">${esc(n.text)}</p></div><button class="btn" data-rmnote="${esc(id)}">Remove</button></div>`).join('')}
+  <h2 class="grp">Jobs</h2>${S.job?row('Print the selection schedule','Every item with its selection, supplier and status, plus signature lines. Choose Save as PDF to email it.','<button class="btn" data-do="print">Print</button>')+row('Save a copy of this job','Makes a file you can keep as a backup, or open on another phone or computer.','<button class="btn" data-do="export">Save file</button>'):''}${row('Open a job file','Loads a job that was saved from this app.','<button class="btn" data-do="import">Open file</button>')}
+  <h2 class="grp">About</h2><p>Gill Home Construction planner, version ${APP_VERSION}.</p><p class="small" style="max-width:62ch;margin-top:6px">Jobs are saved in this browser on this device only. They are not sent anywhere and do not appear on other devices. Clearing browser data erases them, so save a copy of any job that matters. To add the app to a phone’s home screen, use Add to Home Screen in the browser’s share or menu button.</p></div>`}
+function sugText(){return 'Suggestions for the Gill Home Construction app (version '+APP_VERSION+')\n\n'+Object.values(S.notes).sort((a,b)=>a.at-b.at).map((n,i)=>`${i+1}. [${n.screen}] ${n.text}`).join('\n\n')}
+function where(){return !S.job&&S.view!=='more'?'Start screen':S.view==='house'?(S.scene==='kit'?'House, kitchen':'House, outside'):S.view==='list'?'Selections, '+(S.q?'search':SCHEDULE.find(a=>a.k===S.area).name):VIEWS[S.view]}
+function printJob(){const j=J(),L=all();$('print').innerHTML=`<h1>${esc(j.name)}</h1><p>Homeowner Selection Schedule, ${esc(j.builder)}</p><p>${esc((j.clients||[]).join(' and '))}${j.address?' / '+esc(j.address):''}</p><p>Printed ${new Date().toLocaleDateString('en-US')}</p>`+SCHEDULE.map(a=>{const m=A(a.k);return `<h2>${a.name}</h2>${a.groups.map(([g,n])=>`<h3>${n}</h3><table><tr><th>Selection item</th><th>Selection / product details</th><th>Supplier / notes</th><th>Status</th></tr>${L.filter(i=>i.group===g).map(i=>`<tr><td>${esc(i.label.replace(/^Other selection 2$/,'Other selection'))}</td><td>${esc(get(i.id).sel)}</td><td>${esc(get(i.id).sup)}</td><td>${STAT[stat(i.id)]}</td></tr>`).join('')}</table>`).join('')}${a.note?`<p>${a.note}</p>`:''}${m.note?`<p>${esc(m.note)}</p>`:''}<p>Selections due: ${day(m.due)||'______________'} &nbsp; Homeowner initials: ${esc(m.ini)||'__________'} &nbsp; Date: ${m.ini?new Date(m.iniAt).toLocaleDateString('en-US'):'__________'}</p>`}).join('')+`<h2>Homeowner approval</h2><p>Signatures confirm the recorded selections. Items remain subject to contractor review, availability, applicable allowances and any required written change approval. This schedule does not add items to the contracted scope.</p>`+[...(j.clients||[]),(j.builder||'Builder')+' representative'].map(n=>`<p class="sg">______________________________________ &nbsp;&nbsp; __________________<br>${esc(n)} &nbsp;&nbsp; / Date</p>`).join('');window.print()}
+function exportJob(){const f={app:'gill-home-construction',v:1,saved:today(),job:J(),items:S.items},b=new Blob([JSON.stringify(f,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(J().name||'job').replace(/[^\w-]+/g,'-').replace(/^-|-$/g,'')+'-'+today()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);toast('Job file saved')}
+// A job file may come from anyone, so only known fields of the right kind are kept.
+function readJob(txt){const f=JSON.parse(txt),str=(v,n)=>typeof v==='string'?v.slice(0,n):'',date=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:'',num=v=>Number.isFinite(v)?v:0;
+  if(f?.app!=='gill-home-construction'||!f.job||typeof f.job.name!=='string'||!f.job.name.trim())throw 0;
+  const s=f.job,job={name:str(s.name,80),clients:(Array.isArray(s.clients)?s.clients:[]).slice(0,8).map(c=>str(c,80)).filter(Boolean),address:str(s.address,160),builder:str(s.builder,80),areas:{},signs:{}},items={};
+  for(const a of SCHEDULE){const m=s.areas?.[a.k];if(m)job.areas[a.k]={due:date(m.due),ini:str(m.ini,12),iniAt:num(m.iniAt),note:str(m.note,1000)}}
+  for(let i=0;i<9;i++){const g=s.signs?.['s'+i];if(g)job.signs['s'+i]={name:str(g.name,80),date:date(g.date)}}
+  const known=new Set(ITEMS.map(i=>i.id));
+  for(const [id,v] of Object.entries(f.items||{})){if(!v||typeof v!=='object')continue;const c=v.custom,own=/^own-[a-z0-9]+$/.test(id)&&c&&SCHEDULE.some(a=>a.k===c.area&&a.groups.some(g=>g[0]===c.group));if(!own&&!known.has(id))continue;
+    items[id]={sel:str(v.sel,600),sup:str(v.sup,600),status:Object.hasOwn(STAT,v.status)?v.status:'open',color:hexok(v.color),at:num(v.at),cat:num(v.cat),...(own?{custom:{label:str(c.label,80),area:c.area,group:c.group}}:{})}}
+  return{job,items}}
+$('ifile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=readJob(await f.text())}catch{toast('That file is not a job saved from this app');return}
+  const same=Object.entries(S.jobs).find(([,j])=>j.name===d.job.name)?.[0],put=id=>{if(id===same)for(const k of allPaths(id))if(!(k.split('/').pop() in d.items))save(k,null);S.jobs[id]={...d.job,n:S.jobs[id]?.n||Date.now()};save('jobs/'+id,S.jobs[id]);for(const k in d.items)save(`jobs/${id}/items/${k}`,d.items[k]);flush();$('idlg').close();S.view='house';openJob(id);toast(d.job.name+' opened')};
+  if(!same)return put('j'+Date.now().toString(36));
+  $('itext').textContent=`You already have a job called ${d.job.name}. Replace it with the file, or keep both?`;$('ibtn').innerHTML='<button class="btn main" id="i1">Replace</button><button class="btn" id="i2">Keep both</button><button class="btn" id="i3">Cancel</button>';$('i1').onclick=()=>put(same);$('i2').onclick=()=>{d.job.name+=' (copy)';put('j'+Date.now().toString(36))};$('i3').onclick=()=>$('idlg').close();$('idlg').showModal()};
+$('sug').onclick=()=>{$('swhere').textContent='About: '+where();$('sdlg').showModal();$('stext').focus()};$('scancel').onclick=()=>$('sdlg').close();
+$('sf').onsubmit=e=>{e.preventDefault();const t=$('stext').value.trim();if(!t)return;const id='s'+Date.now().toString(36);S.notes[id]={screen:where(),text:t,at:Date.now()};save('notes/'+id,S.notes[id]);$('stext').value='';$('sdlg').close();toast('Saved. Send it from More');if(S.view==='more')render()};
+function doMore(k){if(k==='sample'){for(const p in SAMPLE){const d={...SAMPLE[p]};if(p==='jobs/sample'){d.n=Date.now();S.jobs.sample=d}save(p,d)}flush();S.view='house';openJob('sample');toast('To remove it later: Edit job, then Delete')}
+  if(k==='print')printJob();if(k==='export')exportJob();if(k==='import')$('ifile').click();
+  if(k==='share')navigator.share({title:'App suggestions',text:sugText()}).catch(()=>{});
+  if(k==='copysug')navigator.clipboard.writeText(sugText()).then(()=>toast('Suggestions copied'),()=>toast('Copy was blocked by the browser'))}
+function render(){
+  const js=Object.entries(S.jobs).sort((a,b)=>(a[1].n||0)-(b[1].n||0));
+  $('job').innerHTML=js.map(([id,j])=>`<option value="${esc(id)}"${id===S.job?' selected':''}>${esc(j.name)}</option>`).join('');$('job').hidden=!js.length;$('editjob').hidden=!js.length;
+  $('nav').innerHTML=Object.entries(VIEWS).filter(([k])=>js.length||k==='house'||k==='more').map(([k,n])=>`<button data-view="${k}"${k===S.view?' aria-current="page"':''}>${js.length||k==='more'?n:'Start'}</button>`).join('');
+  if(!js.length&&S.view==='more'){main.innerHTML=more();return}
+  if(!js.length){main.innerHTML=`<div class="scene"><div class="w"><h1>Start your first job</h1><p class="count">Every finish selection for the house, in one place.</p><div class="row" style="margin-top:14px"><button class="btn main" id="first">New job</button><button class="btn" data-do="sample">Look at a sample house</button></div>${EXT()}</div></div><div class="w sec"><p style="max-width:62ch">The house starts blank and takes on the colors as they are chosen. Each job gets the full checklist, and anything that does not apply can be marked N/A.</p><p style="margin-top:10px"><button class="link" data-do="import">Open a saved job file</button></p></div>`;return}
+  if(!S.ready){main.innerHTML='<div class="w empty">Opening this job…</div>';return}
+  main.innerHTML=S.view==='house'?house():S.view==='list'?list():S.view==='order'?order():S.view==='sign'?sign():more();
+  if(S.view==='house')paint();if(S.view==='list')rows()}
+function go(v,ch={}){Object.assign(S,ch);S.view=v;render();scrollTo(0,0)}
+function toast(t,fn){undoFn=fn;$('toast').hidden=false;$('toast').innerHTML=`<span>${esc(t)}</span>${fn?'<button id="undo">Undo</button>':''}`;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,6000)}
+$('toast').onclick=e=>{if(e.target.id==='undo'){undoFn();$('toast').hidden=true;render()}};
+function change(id,ch,msg){const old=S.items[id]?{...S.items[id]}:null;setItem(id,{...ch,cat:Date.now()});if(msg)toast(msg,()=>{S.items[id]=old||{};save(`jobs/${S.job}/items/${id}`,S.items[id])})}
+function pick(id,c,n){const v=get(id),names=Object.values(PAL).concat([METAL]).flat().map(x=>x[0]),auto=!v.sel||names.includes(v.sel);
+  c?change(id,{color:c,...(auto?{sel:n}:{}),status:stat(id)==='ordered'?'ordered':'decided'}):change(id,{color:'',...(auto?{sel:'',status:'open'}:{})},'Color cleared')}
+const swap=id=>{const el=$('it-'+id),i=all().find(x=>x.id===id);if(el&&i)el.outerHTML=itemHTML(i);const s=$('inistat');if(s)s.innerHTML=iniText(S.area)};
+
+/* ---------- events ---------- */
+$('nav').onclick=e=>{const v=e.target.dataset.view;if(v)go(v)};
+$('job').onchange=e=>openJob(e.target.value);
+main.addEventListener('click',e=>{const t=e.target.closest('button,[data-p]');if(!t)return;const d=t.dataset;
+  if(t.id==='first')return dialog(true);
+  if(d.scene)return S.scene=d.scene,S.part=SCENE[d.scene][0],render();
+  if(d.p||d.part){S.part=d.p||d.part;paint();$('chips').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'});return}
+  if('color' in d){pick(d.id,d.color,d.n);if(S.view==='house')paint();else swap(d.id);return}
+  if(d.goto){const i=all().find(x=>x.id===d.goto);go('list',{area:i.area,q:'',stat:'all'});const el=$('it-'+i.id);el.scrollIntoView({block:'center'});$('se-'+i.id)?.focus({preventScroll:true});return}
+  if(d.area)return go('list',{area:d.area,q:'',stat:'all'});
+  if(d.set){change(d.id,{status:d.set},d.set==='ordered'?'Marked ordered':'Moved back to ready');return render()}
+  if(d.do)return doMore(d.do);
+  if(d.rmnote){const id=d.rmnote,o=S.notes[id];delete S.notes[id];save('notes/'+id,null);render();toast('Suggestion removed',()=>{S.notes[id]=o;save('notes/'+id,o)});return}
+  if(d.add)return adder(t,d.add,d.ar);
+  if(d.rm){const id=d.rm,old=S.items[id];delete S.items[id];save(`jobs/${S.job}/items/${id}`,null);rows();toast('Item removed',()=>{S.items[id]=old;save(`jobs/${S.job}/items/${id}`,old)});return}
+  if(t.id==='copy'){const L=all().filter(i=>stat(i.id)==='decided');const txt=J().name+' order list\n'+(J().address||'')+'\n\n'+L.map(i=>`${i.label}: ${get(i.id).sel||'details needed'}${get(i.id).sup?' ('+get(i.id).sup+')':''}`).join('\n');
+    navigator.clipboard.writeText(txt).then(()=>toast('Order list copied'),()=>toast('Copy was blocked here. Select the text instead'))}
+});
+function adder(btn,g,a){const f=document.createElement('form');f.className='row';f.style.paddingBlock='10px';f.innerHTML='<input id="newitem" aria-label="Item name" placeholder="Item name" maxlength="80" style="flex:1 1 200px;width:auto"><button class="btn main">Add</button>';btn.replaceWith(f);$('newitem').focus();
+  f.onsubmit=e=>{e.preventDefault();const l=$('newitem').value.trim();if(!l)return;setItem('own-'+Date.now().toString(36),{custom:{label:l,group:g,area:a}});rows()}}
+main.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;
+  if(t.id==='q'){S.q=t.value;rows();return}
+  if(f==='sel'||f==='sup'){const id=t.closest('.item').dataset.item,v=t.value,ch={[f]:v,cat:Date.now()};
+    if(f==='sel'){if(v.trim()&&stat(id)==='open')ch.status='decided';if(!v.trim()&&stat(id)==='decided')ch.status='open'}
+    setItem(id,ch);t.closest('.item').dataset.s=stat(id);$('st-'+id).value=stat(id);const s=$('inistat');if(s)s.innerHTML=iniText(S.area)}
+  if(t.id==='anote')setArea(S.area,{note:t.value});
+  if(t.id==='ini'){setArea(S.area,{ini:t.value.trim(),iniAt:Date.now()});$('inistat').innerHTML=iniText(S.area)}
+  if(t.dataset.sign){const k='s'+t.dataset.sign,v=t.value,o=(J().signs||{})[k]||{},date=v.trim()?(o.date||today()):'';setJob({signs:{...J().signs,[k]:{name:v,date}}});$('sd'+t.dataset.sign).value=date}});
+main.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='area')go('list',{area:t.value,q:''});
+  if(t.id==='stat'){S.stat=t.value;rows()}
+  if(t.dataset.f==='status'){const id=t.closest('.item').dataset.item;change(id,{status:t.value});swap(id)}
+  if(t.id==='due')setArea(S.area,{due:t.value});
+  if(t.dataset.sdate){const k='s'+t.dataset.sdate;setJob({signs:{...J().signs,[k]:{...((J().signs||{})[k]||{}),date:t.value}}})}});
+let isNew=true;
+function dialog(n){isNew=n;const j=n?{builder:'Gill Home Construction'}:J();$('dh').textContent=n?'New job':'Edit job';$('jname').value=j.name||'';$('jcl').value=(j.clients||[]).join(', ');$('jad').value=j.address||'';$('jbu').value=j.builder||'';$('jdel').hidden=n;$('jdel').textContent='Delete this job';$('dlg').showModal()}
+$('newjob').onclick=()=>dialog(true);$('editjob').onclick=()=>dialog(false);$('jcancel').onclick=()=>$('dlg').close();
+$('jf').onsubmit=e=>{e.preventDefault();if(!S.loaded){status('Still connecting. Try again in a moment',true);return}
+  const o={name:$('jname').value.trim(),clients:$('jcl').value.split(',').map(s=>s.trim()).filter(Boolean),address:$('jad').value.trim(),builder:$('jbu').value.trim()};if(!o.name)return;
+  if(isNew){const id='j'+Date.now().toString(36);S.jobs[id]={...o,n:Date.now()};save('jobs/'+id,S.jobs[id]);S.view='house';openJob(id)}else{setJob(o);render()}$('dlg').close()};
+$('jdel').onclick=()=>{if($('jdel').textContent[0]==='D'){$('jdel').textContent='Tap again to delete the job and all its selections';return}
+  const id=S.job;Object.keys(S.items).forEach(k=>save(`jobs/${id}/items/${k}`,null));delete S.jobs[id];save('jobs/'+id,null);$('dlg').close();const n=Object.keys(S.jobs)[0];if(n)openJob(n);else{S.job=null;render()}};
+
+/* ---------- start ---------- */
+{ if(!storeOK)status('This browser is blocking storage, so changes will not be kept',true);
+  let want;try{want=localStorage.getItem('ghc-job')}catch{}
+  db=localDB;
+  db.collection('notes').onSnapshot(s=>{const n={};s.docs.forEach(x=>n[x.id]=x.data());const c=JSON.stringify(n)!==JSON.stringify(S.notes);S.notes=n;if(c&&S.view==='more')refresh()});
+  db.collection('jobs').onSnapshot(s=>{
+    const n={};s.docs.forEach(x=>n[x.id]=x.data());for(const k of new Set([...Object.keys(n),...Object.keys(S.jobs)]))if(held('jobs/'+k)){if(S.jobs[k])n[k]=S.jobs[k];else delete n[k]}
+    const ch=JSON.stringify(n)!==JSON.stringify(S.jobs);S.jobs=n;S.loaded=true;
+    if(!n[S.job]){const id=n[want]?want:Object.keys(n).sort((a,b)=>(n[a].n||0)-(n[b].n||0))[0];if(id)openJob(id);else{S.job=null;render()}}else if(ch)refresh()});
+  if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const newer=(a,b)=>{a=a.split('.');b=b.split('.');for(let i=0;i<3;i++)if(+a[i]!==+b[i])return +b[i]>+a[i];return false};
+  let last=0;const check=()=>{if(!location.protocol.startsWith('http')||Date.now()-last<6e5)return;last=Date.now();fetch('index.html?chk='+last,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=/APP_VERSION="(\d+\.\d+\.\d+)"/.exec(t),n=/APP_NOTES="([^"]*)"/.exec(t);if(v&&newer(APP_VERSION,v[1])){$('updv').textContent='Version '+v[1]+' is ready.';$('updn').textContent=n?n[1]:'';$('upd').hidden=false}}).catch(()=>{})};
+  $('updgo').onclick=()=>{flush();location.reload()};check();document.addEventListener('visibilitychange',()=>document.hidden||check());
+}
+}
+</script></body></html>

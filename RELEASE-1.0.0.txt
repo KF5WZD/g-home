@@ -1,0 +1,17 @@
+Gill Home Construction 1.0.0
+
+What's in it
+- Opens empty: start a new job, or look at a made-up sample house
+- House and kitchen drawings that change color as finishes are picked
+- A 127-item homeowner selection checklist, with details, supplier, status, due dates, initials and notes
+- Order list grouped by supplier, with copy
+- Sign-off page
+- Print the full schedule, or save it as a PDF
+- Save a job to a file and open it on another device
+- Suggest a change button on every screen, with one message to send at the end
+- Works offline and installs to a phone's home screen
+- Update banner when a newer version is uploaded
+
+Files changed: all (first release)
+
+Install: follow "First upload" in README.md
