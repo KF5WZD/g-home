@@ -1,6 +1,6 @@
 # Gill Home Construction
 
-Home selection planner: a house and kitchen drawing that take on the colors chosen, the full selection schedule, an order list, sign-off and printing. Runs in the browser and works offline after the first visit.
+Home selection planner: photo-style house and kitchen views that take on the finishes chosen, the full selection schedule, an order list, sign-off and printing. Runs in the browser and works offline after the first visit.
 
 Live site, once GitHub Pages is on: https://kf5wzd.github.io/g-home/
 
@@ -14,6 +14,7 @@ Live site, once GitHub Pages is on: https://kf5wzd.github.io/g-home/
 | `index.html` | The app. Changes with almost every release. |
 | `schedule.js` | The list of areas and selection items. |
 | `sample.js` | A made-up example job, added only on request. |
+| `render.js`, `render-*` | The photo-style views and the picture layers behind them. |
 | `store.js` | Saves jobs in the browser. |
 | `sw.js` | Offline support. |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | Home screen install. |

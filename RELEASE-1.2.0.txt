@@ -1,0 +1,20 @@
+Gill Home Construction 1.2.0
+
+What's new
+- The house and kitchen drawings are now photo-style 3D views. Finishes change right in the picture, including wood grain, marble, granite and metal.
+- Tap any part of the picture to choose its finish. The part you tapped is outlined for a moment.
+- Full screen button for showing the picture to a homeowner.
+
+The pictures show an example house, not the plans for a job.
+
+Files changed
+- All files starting with "render-" (new), and render.js (new)
+- sw.js
+- index.html
+- README.md and RELEASE-1.2.0.txt
+
+Install
+1. Open the g-home repository and choose Add file > Upload files.
+2. Drag in every file from this folder and choose Commit changes.
+3. Wait a minute or two, then open the app. Tap Update now when the banner appears.
+Saved jobs are not affected.

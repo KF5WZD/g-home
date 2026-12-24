@@ -1,6 +1,6 @@
 /* Keeps the app working with no signal. Pages load from the network first so updates arrive, then fall back to the saved copy. */
-var V = "ghc-1.1.1";
-var CORE = ["index.html", "schedule.js?v=1.0.0", "sample.js?v=1.0.0", "store.js?v=1.0.0", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "barlow-latin-400-normal.woff2", "barlow-latin-600-normal.woff2", "barlow-semi-condensed-latin-700-normal.woff2"];
+var V = "ghc-1.2.0";
+var CORE = ["index.html", "schedule.js?v=1.0.0", "sample.js?v=1.0.0", "store.js?v=1.0.0", "render.js?v=1.2.0", "render-house-base.webp", "render-house-light.webp", "render-house-shine.webp", "render-house-wood.webp", "render-house-vein.webp", "render-house-fleck.webp", "render-house-parts.png", "render-house-parts2.png", "render-house-plain.jpg", "render-kitchen-base.webp", "render-kitchen-light.webp", "render-kitchen-shine.webp", "render-kitchen-wood.webp", "render-kitchen-vein.webp", "render-kitchen-fleck.webp", "render-kitchen-parts.png", "render-kitchen-parts2.png", "render-kitchen-plain.jpg", "render-look-1.jpg", "render-look-2.jpg", "render-look-3.jpg", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "barlow-latin-400-normal.woff2", "barlow-latin-600-normal.woff2", "barlow-semi-condensed-latin-700-normal.woff2"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(CORE.map(function (u) { return new Request(u, { cache: "reload" }); })); }).then(function () { return self.skipWaiting(); }));
 });
